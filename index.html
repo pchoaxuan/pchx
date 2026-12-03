@@ -938,6 +938,13 @@ const ICONS = {
   tonghop:'<path d="M4 20V10 M10 20V4 M16 20v-7 M22 20H2"/>',
   quantri:'<path d="M12 8a4 4 0 100 8 4 4 0 000-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2"/>'
 };
+const WD = ['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
+function tickClock(){
+  const el = $('clk'); if (!el) return;
+  const d = new Date(), z = n => String(n).padStart(2,'0');
+  el.textContent = z(d.getHours())+':'+z(d.getMinutes())+' · '+WD[d.getDay()]+', ngày '+z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear();
+}
+setInterval(tickClock, 20000);
 function renderNav(){
   const ov = isOv(), cb = myCb();
   const items = ['home','vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','gopy'].concat(ov ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
@@ -994,8 +1001,9 @@ function dashHtml(){
 }
 function renderHome(){
   const cb = myCb(), cq = isOv();
-  const ey = isAdmin() ? 'Quản trị hệ thống' : isCq() ? 'Cơ quan tham mưu' : 'Chi bộ';
-  $('hello').innerHTML = HERO_DECO + HERO_WAVES + '<div class="logo" data-logo></div><div class="ht"><span class="ey">'+esc(ey)+'<span class="ey2"> · Đảng ủy phường Hòa Xuân</span></span><b>'+esc(isAdmin() ? 'Toàn bộ các cơ quan, chi bộ' : isCq() ? cqName(D.me.coquan) : cbName(cb))+'</b>Hôm nay ' + esc(fmt(TODAY)) + '</div>';
+  const ey = isAdmin() ? '' : isCq() ? 'Cơ quan tham mưu' : 'Chi bộ';
+  $('hello').innerHTML = HERO_DECO + HERO_WAVES + '<div class="logo" data-logo></div><div class="ht">'+(ey ? '<span class="ey">'+esc(ey)+'<span class="ey2"> · Đảng ủy phường Hòa Xuân</span></span>' : '')+'<b>'+esc(isAdmin() ? 'Đảng ủy phường Hòa Xuân' : isCq() ? cqName(D.me.coquan) : cbName(cb))+'</b>'+(isAdmin() ? '<span id="clk"></span>' : 'Hôm nay ' + esc(fmt(TODAY)))+'</div>';
+  tickClock();
   paintLogo(); paintNen();
   // nhắc việc
   let rem = [];
