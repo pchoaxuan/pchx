@@ -17,6 +17,8 @@
 
 
 
+
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
@@ -205,6 +207,7 @@ dialog.wide{width:min(980px,calc(100vw - 24px))}
 .vw-body .dx td,.vw-body table.xs td{border:1px solid #bbb;padding:4px 6px;vertical-align:top}
 .vw-body .tbw{overflow-x:auto}
 .vw-body pre{white-space:pre-wrap;margin:0;font:14px/1.5 inherit}
+.xn-ok{color:#067647;font-weight:600;font-size:13.5px}.xn-ov{margin:6px 0}.xn-ov .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .vw-note{color:var(--muted);font-size:13px;margin:0 0 10px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog form,.dlg{padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -215,7 +218,8 @@ dialog h3{margin:0;font-size:17px;overflow-wrap:anywhere}
 #dlgWarn .wicon{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;z-index:30;max-width:calc(100vw - 32px)}
 /* đăng nhập */
-#login{position:relative;overflow:hidden;isolation:isolate;min-height:100vh;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(160deg,var(--hero1),var(--hero2) 55%,#d9532c)}
+#login .lg-ft{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35);z-index:1}
+#login{position:relative;overflow:hidden;isolation:isolate;min-height:100vh;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px)) 56px;background:linear-gradient(160deg,var(--hero1),var(--hero2) 55%,#d9532c)}
 #login::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--hero-img,none) center/cover no-repeat}
 #login.photo::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(160deg,rgba(110,16,10,.88),rgba(150,30,20,.70))}
 #login .deco{position:absolute;z-index:-1;width:min(620px,140vw);height:auto;right:-18%;top:-12%;pointer-events:none;opacity:.9}
@@ -304,6 +308,7 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
     <button class="btn primary" type="submit" id="lgBtn">Đăng nhập</button>
     <p>Quên mật khẩu: liên hệ quản trị hệ thống để được cấp lại.</p>
   </form>
+  <div class="lg-ft">© 2026 Đảng ủy phường Hòa Xuân</div>
 </div>
 
 <!-- ỨNG DỤNG -->
@@ -506,6 +511,7 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
         <label class="f" style="flex:1 1 160px">Loại<select id="gyLoai"><option value="gopy">Góp ý</option><option value="kiennghi">Kiến nghị</option><option value="hotro">Đề nghị hỗ trợ</option></select></label>
       </div>
       <textarea id="gyNoiDung" maxlength="1500" placeholder="Nội dung góp ý, kiến nghị của chi bộ"></textarea>
+      <div class="row"><label class="btn">📎 Đính kèm tài liệu<input type="file" multiple data-up="gy" data-loai="gopy"></label><div class="files" data-pend="gy"></div></div>
       <div><button class="btn primary" type="submit">Gửi góp ý</button></div>
     </form>
     <div id="gyList" class="list"></div>
@@ -655,6 +661,7 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
 <dialog id="dlgReply"><form id="fReply" method="dialog">
   <h3>Phản hồi góp ý</h3><div class="where" id="rpQ"></div>
   <textarea id="rpText" maxlength="1500" placeholder="Nội dung phản hồi cho chi bộ"></textarea>
+  <div class="row"><label class="btn">📎 Đính kèm tài liệu<input type="file" multiple data-up="rp" data-loai="phanhoi"></label><div class="files" data-pend="rp"></div></div>
   <div class="dlg-actions"><button class="btn" value="cancel" formnovalidate>Đóng</button><button class="btn primary" value="save">Gửi phản hồi</button></div>
 </form></dialog>
 
@@ -734,7 +741,7 @@ let D = null;
 let editUser = null, editCb = '';
 let view = 'home', vbFilter = null, nvFilter = 'open', resetUser = '', replyId = '';
 let NEWSET = {};               // mục mới tại thời điểm mở thẻ (để gắn nhãn "Mới")
-const PEND = {vb:[], tt:[], tl:[], nq:[]};
+const PEND = {vb:[], tt:[], tl:[], nq:[], gy:[], rp:[]};
 let nqFilter = 'all';
 let MAU = null, MAUFILE = null, NVCTX = null, KQCTX = null;
 
@@ -820,6 +827,21 @@ function sentTo(t){
     else got.forEach(c=>parts.push(c.ten));
   });
   return ids.size + ' chi bộ: ' + parts.join(', ');
+}
+const xnRow = (loai, ref, cb) => D.daxem.find(x => x.loai === 'xn_' + loai && x.ref === ref && x.chibo === (cb || myCb()));
+/* Mục xác nhận “đã nhận và đọc”: chi bộ bấm xác nhận; cơ quan thấy đơn vị nào đã/chưa xác nhận */
+function xnBlock(loai, x){
+  const cb = myCb();
+  if (cb){
+    const r = xnRow(loai, x.id);
+    return r ? '<span class="xn-ok">✓ Đã nhận và đọc · '+esc(fmtTime(r.at))+'</span>'
+             : '<button class="btn primary" type="button" data-xn="'+loai+'" data-ref="'+esc(x.id)+'">✓ Xác nhận đã nhận và đọc</button>';
+  }
+  const tg = targets(x), todo = tg.filter(c => !xnRow(loai, x.id, c)), done = tg.filter(c => xnRow(loai, x.id, c));
+  return '<details class="sub xn-ov"><summary>Xác nhận đã nhận, đọc: <b>'+done.length+'/'+tg.length+'</b>'+(todo.length ? ' · chưa '+todo.length : ' ✓')+'</summary>'+
+    '<div class="chips">'+(todo.map(c=>'<span class="chip late">'+esc(cbName(c))+'</span>').join('') || '<span class="meta">Tất cả đã xác nhận.</span>')+'</div>'+
+    (todo.length ? '<button class="btn" type="button" data-copyxn="'+esc(todo.map(cbName).join('\n'))+'">📋 Sao chép danh sách chưa xác nhận</button>' : '')+
+    (done.length ? '<div class="meta" style="margin-top:6px">Đã xác nhận: '+esc(done.map(cbName).join(', '))+'</div>' : '')+'</details>';
 }
 const received = (vb,cb) => D.nhanvb.some(r=>r.vb===vb && r.chibo===cb);
 const report = (nv,cb) => D.baocao.find(r=>r.nv===nv && r.chibo===cb);
@@ -1093,7 +1115,7 @@ function renderVb(){
   if (!docs.length){ $('vbList').innerHTML = '<div class="empty"><b>Không có văn bản trong mục này</b>'+(cq?'Gửi văn bản bằng mục bên dưới.':'Khi Đảng ủy gửi văn bản mới, văn bản sẽ hiện ở đây.')+'</div>'; return; }
   $('vbList').innerHTML = docs.map(v => {
     let foot = '';
-    if (cb) foot = received(v.id,cb) ? '<button class="btn ok" disabled>✓ Đã nhận</button>' : '<button class="btn primary" data-act="nhan" data-id="'+esc(v.id)+'">Xác nhận đã nhận</button>';
+    if (cb) foot = received(v.id,cb) ? '<button class="btn ok" disabled>✓ Đã nhận và đọc</button>' : '<button class="btn primary" data-act="nhan" data-id="'+esc(v.id)+'">✓ Xác nhận đã nhận và đọc</button>';
     if (cq){
       const tg = targets(v), miss = tg.filter(c=>!received(v.id,c)), got = tg.length - miss.length;
       foot += '<div class="bar"><i style="width:'+(tg.length?Math.round(got/tg.length*100):0)+'%"></i></div><span class="count">Đã nhận '+got+'/'+tg.length+'</span><button class="btn ghost danger" data-act="del" data-bang="VanBan" data-id="'+esc(v.id)+'">Xóa</button>';
@@ -1136,11 +1158,11 @@ function renderNv(){
       const st = stOf(t.id,cb), r = report(t.id,cb);
       right = '<span class="pill s-'+st+'">'+ST[st]+'</span>';
       if (r && r.xongLuc) right += '<span class="due">xong '+esc(fmtTime(r.xongLuc))+'</span>';
-      foot = (r && r.nguoi ? '<div class="meta">Người báo cáo: <b>'+esc(r.nguoi)+'</b>'+(r.sdt ? ' · <a href="tel:'+esc(String(r.sdt).replace(/[^\d+]/g,''))+'">'+esc(r.sdt)+'</a>' : '')+'</div>' : '') + '<button class="btn'+(st==='xong'?'':' primary')+'" data-open-nv="'+esc(t.id)+'">'+(st==='xong'?'Xem / cập nhật báo cáo':st==='nhap'?'Tiếp tục thực hiện':'Thực hiện nhiệm vụ')+'</button>';
+      foot = '<div class="row">'+xnBlock('nhiemvu', t)+'</div>' + (r && r.nguoi ? '<div class="meta">Người báo cáo: <b>'+esc(r.nguoi)+'</b>'+(r.sdt ? ' · <a href="tel:'+esc(String(r.sdt).replace(/[^\d+]/g,''))+'">'+esc(r.sdt)+'</a>' : '')+'</div>' : '') + '<button class="btn'+(st==='xong'?'':' primary')+'" data-open-nv="'+esc(t.id)+'">'+(st==='xong'?'Xem / cập nhật báo cáo':st==='nhap'?'Tiếp tục thực hiện':'Thực hiện nhiệm vụ')+'</button>';
     } else {
       const tg = targets(t), dn = tg.filter(c=>stOf(t.id,c)==='xong').length, lt = tg.filter(c=>isLate(t,c)).length;
       foot = '<div class="bar"><i style="width:'+(tg.length?Math.round(dn/tg.length*100):0)+'%"></i></div><span class="count">Hoàn thành '+dn+'/'+tg.length+(lt?' · <span class="hot">'+lt+' quá hạn</span>':'')+'</span>'+
-        '<button class="btn" data-open-kq="'+esc(t.id)+'">Xem kết quả</button><button class="btn ghost danger" data-act="del" data-bang="NhiemVu" data-id="'+esc(t.id)+'">Xóa</button>';
+        xnBlock('nhiemvu', t)+'<button class="btn" data-open-kq="'+esc(t.id)+'">Xem kết quả</button><button class="btn ghost danger" data-act="del" data-bang="NhiemVu" data-id="'+esc(t.id)+'">Xóa</button>';
     }
     return '<article class="item'+(late(t)?' urgent':'')+'">'+
       '<div class="row">'+(fresh.includes(t.id)?'<span class="pill p-new">Mới</span>':'')+srcTag(t)+kind+dueTag(t.han, done(t))+right+'</div>'+
@@ -1397,9 +1419,9 @@ function exportKq(){
 /* 3. Tuyên truyền */
 function ttItem(x, isNew){
   const cq = isOv();
-  let foot = '<button class="btn'+(isNew?' primary':'')+'" data-open-tt="'+esc(x.id)+'">Xem nội dung</button>';
+  let foot = '<button class="btn'+(isNew?' primary':'')+'" data-open-tt="'+esc(x.id)+'">Xem nội dung</button>'+xnBlock('tuyentruyen', x);
   if (cq){ const tg = targets(x), n = tg.filter(c=>seen('tuyentruyen',x.id,c)).length;
-    foot = '<span class="count">Đã xem '+n+'/'+tg.length+'</span><button class="btn" data-open-tt="'+esc(x.id)+'">Xem</button><button class="btn ghost danger" data-act="del" data-bang="TuyenTruyen" data-id="'+esc(x.id)+'">Xóa</button>'; }
+    foot = '<span class="count">Đã xem '+n+'/'+tg.length+'</span>'+xnBlock('tuyentruyen', x)+'<button class="btn" data-open-tt="'+esc(x.id)+'">Xem</button><button class="btn ghost danger" data-act="del" data-bang="TuyenTruyen" data-id="'+esc(x.id)+'">Xóa</button>'; }
   return '<article class="item"><div class="row">'+(isNew?'<span class="pill p-new">Mới</span>':'')+srcTag(x)+'<span class="due">'+esc(fmt(x.createdAt))+'</span></div><h4>'+esc(x.tieuDe)+'</h4>'+(x.tomTat?'<div class="meta">'+esc(x.tomTat)+'</div>':'')+'<div class="row">'+foot+'</div></article>';
 }
 function monthFolders(list, key, itemFn, openFirst){
@@ -1424,7 +1446,7 @@ function renderTt(){
 function openTt(id){
   const x = D.tuyentruyen.find(t=>t.id===id); if (!x) return;
   $('ttTitle').textContent = x.tieuDe;
-  $('ttBody').innerHTML = '<div class="row">'+srcTag(x)+'<span class="due">'+esc(fmt(x.createdAt))+'</span></div>'+(x.tomTat?'<div class="meta">'+esc(x.tomTat)+'</div>':'')+(x.noiDung?'<div class="body">'+esc(x.noiDung)+'</div>':'')+filesHtml(x.files)+linkHtml(x.link,'Mở bài viết / video ↗');
+  $('ttBody').innerHTML = '<div class="row">'+srcTag(x)+'<span class="due">'+esc(fmt(x.createdAt))+'</span></div>'+(x.tomTat?'<div class="meta">'+esc(x.tomTat)+'</div>':'')+(x.noiDung?'<div class="body">'+esc(x.noiDung)+'</div>':'')+filesHtml(x.files)+linkHtml(x.link,'Mở bài viết / video ↗')+(myCb()?'<div class="row">'+xnBlock('tuyentruyen', x)+'</div>':'');
   $('dlgTt').showModal();
   if (myCb() && !seen('tuyentruyen', id)) markSeen('tuyentruyen', [id], true);
 }
@@ -1438,7 +1460,7 @@ function renderTl(){
     let foot = '';
     if (cq){ const tg = targets(x), n = tg.filter(c=>seen('tailieu',x.id,c)).length; foot = '<div class="row"><span class="count">Đã xem '+n+'/'+tg.length+'</span><button class="btn ghost danger" data-act="del" data-bang="TaiLieu" data-id="'+esc(x.id)+'">Xóa</button></div>'; }
     return '<details class="item doc" data-tl="'+esc(x.id)+'"><summary><div class="row">'+(isNew?'<span class="pill p-new">Mới</span>':'')+srcTag(x)+(x.files.length?'<span class="due">📎 '+x.files.length+' tệp</span>':'')+'</div><h4>'+esc(x.tieuDe)+'</h4><span class="meta">Bấm để xem</span></summary>'+
-      (x.moTa?'<div class="body" style="margin-top:6px">'+esc(x.moTa)+'</div>':'')+filesHtml(x.files)+linkHtml(x.link,'Mở tài liệu ↗')+(cq?'<div class="meta">Gửi: '+esc(sentTo(x))+'</div>':'')+foot+'</details>';
+      (x.moTa?'<div class="body" style="margin-top:6px">'+esc(x.moTa)+'</div>':'')+filesHtml(x.files)+linkHtml(x.link,'Mở tài liệu ↗')+(cq?'<div class="meta">Gửi: '+esc(sentTo(x))+'</div>':'')+(cb?'<div class="row">'+xnBlock('tailieu', x)+'</div>':xnBlock('tailieu', x))+foot+'</details>';
   };
   $('tlFolders').innerHTML = list.length ? monthFolders(list, 'thang', item, true) : '<div class="list"><div class="empty"><b>Chưa có tài liệu sinh hoạt</b>'+(cq?'Thêm tài liệu bằng mục bên dưới.':'Tài liệu sinh hoạt chi bộ hằng tháng sẽ hiện ở đây.')+'</div></div>';
 }
@@ -1460,7 +1482,7 @@ function renderNq(){
     if (cq){ const tg = targets(x), n = tg.filter(c=>seen('nghiepvu',x.id,c)).length; foot = '<div class="row"><span class="count">Đã xem '+n+'/'+tg.length+'</span><button class="btn ghost danger" data-act="del" data-bang="NghiepVu" data-id="'+esc(x.id)+'">Xóa</button></div>'; }
     return '<details class="item doc" data-nq="'+esc(x.id)+'"><summary><div class="row">'+(isNew?'<span class="pill p-new">Mới</span>':'')+srcTag(x)+'<span class="pill p-'+(x.loai==='quydinh'?'thuchien':x.loai==='quytrinh'?'quantriet':'thamkhao')+'">'+esc(NQL[x.loai]||'')+'</span>'+(x.chuDe?'<span class="due">'+esc(x.chuDe)+'</span>':'')+(x.files.length?'<span class="due">📎 '+x.files.length+' tệp</span>':'')+'</div><h4>'+esc(x.tieuDe)+'</h4>'+
       '<span class="meta">'+esc([x.soHieu, x.ngayBH?'ban hành '+fmt(x.ngayBH):''].filter(Boolean).join(' · ') || 'Bấm để xem')+'</span></summary>'+
-      (x.moTa?'<div class="body" style="margin-top:6px">'+esc(x.moTa)+'</div>':'')+filesHtml(x.files)+linkHtml(x.link,'Mở tài liệu ↗')+(cq?'<div class="meta">Gửi: '+esc(sentTo(x))+'</div>':'')+foot+'</details>';
+      (x.moTa?'<div class="body" style="margin-top:6px">'+esc(x.moTa)+'</div>':'')+filesHtml(x.files)+linkHtml(x.link,'Mở tài liệu ↗')+(cq?'<div class="meta">Gửi: '+esc(sentTo(x))+'</div>':'')+(cb?'<div class="row">'+xnBlock('nghiepvu', x)+'</div>':xnBlock('nghiepvu', x))+foot+'</details>';
   };
   if (!list.length){ $('nqList').innerHTML = '<div class="list"><div class="empty"><b>'+(D.nghiepvu.length?'Không tìm thấy tài liệu phù hợp':'Chưa có tài liệu nghiệp vụ')+'</b>'+(cq&&!D.nghiepvu.length?'Thêm quy trình, quy định, hướng dẫn bằng mục bên dưới.':'')+'</div></div>'; return; }
   const groups = nqFilter==='all' ? NQ_ORDER : [nqFilter];
@@ -1587,8 +1609,8 @@ function renderGy(){
   const cb = myCb(), fresh = NEWSET.gopy || [];
   const list = [...D.gopy].sort((a,b)=> cb ? String(b.at).localeCompare(String(a.at)) : ((a.phanHoi?1:0)-(b.phanHoi?1:0) || String(b.at).localeCompare(String(a.at))));
   $('gyList').innerHTML = list.length ? list.map(g=>'<article class="item"><div class="row">'+(fresh.includes(g.id)&&cb?'<span class="pill p-new">Phản hồi mới</span>':'')+'<span class="pill '+(g.phanHoi?'s-xong':'s-nhap')+'">'+(g.phanHoi?'Đã phản hồi':'Chờ phản hồi')+'</span><span class="pill p-thamkhao">'+esc(GYL[g.loai]||'Góp ý')+'</span><span class="due">'+esc(fmtTime(g.at))+'</span>'+
-      (cb?'<span class="meta">Gửi '+esc(cqShort(g.coquan))+'</span>':'<b style="font-size:14px">'+esc(cbName(g.chibo))+'</b>')+'</div><div class="body">'+esc(g.noiDung)+'</div>'+
-      (g.phanHoi?'<div class="where"><b>Phản hồi'+(cb?' của '+esc(cqShort(g.coquan)):'')+' ('+esc(fmtTime(g.phanHoiLuc))+'):</b>\n'+esc(g.phanHoi)+'</div>':'')+
+      (cb?'<span class="meta">Gửi '+esc(cqShort(g.coquan))+'</span>':'<b style="font-size:14px">'+esc(cbName(g.chibo))+'</b>')+'</div><div class="body">'+esc(g.noiDung)+'</div>'+filesHtml(g.files)+
+      (g.phanHoi?'<div class="where"><b>Phản hồi'+(cb?' của '+esc(cqShort(g.coquan)):'')+' ('+esc(fmtTime(g.phanHoiLuc))+'):</b>\n'+esc(g.phanHoi)+'</div>'+filesHtml(g.phanHoiFiles):'')+
       (!cb?'<div><button class="btn'+(g.phanHoi?'':' primary')+'" data-reply="'+esc(g.id)+'">'+(g.phanHoi?'Sửa phản hồi':'Phản hồi')+'</button></div>':'')+'</article>').join('')
     : '<div class="empty">'+(cb?'Chi bộ chưa gửi góp ý nào.':'Chưa có góp ý của chi bộ.')+'</div>';
 }
@@ -2161,7 +2183,13 @@ document.addEventListener('click', async e => {
     return; }
   const okq = t.closest('[data-open-kq]'); if (okq){ openKq(okq.dataset.openKq); return; }
   const ott = t.closest('[data-open-tt]'); if (ott){ openTt(ott.dataset.openTt); return; }
-  const rp = t.closest('[data-reply]'); if (rp){ const gy = D.gopy.find(x=>x.id===rp.dataset.reply); replyId = gy.id; $('rpQ').textContent = cbName(gy.chibo) + ': ' + gy.noiDung; $('rpText').value = gy.phanHoi || ''; $('dlgReply').showModal(); return; }
+  const xn = t.closest('[data-xn]'); if (xn){
+    xn.disabled = true;
+    try{ await api('xacNhan', {loai: xn.dataset.xn, ref: xn.dataset.ref}); D.daxem.push({loai: 'xn_' + xn.dataset.xn, ref: xn.dataset.ref, chibo: myCb(), at: D.now || new Date().toISOString()}); toast('Đã xác nhận đã nhận và đọc'); render(); const dl = $('dlgTt'); if (dl.open) openTt(xn.dataset.ref); if ($('dlgNv').open) openNv(xn.dataset.ref); }
+    catch(err){ xn.disabled = false; if (isAuthErr(err)) logout(err.message); else toast(err.message); }
+    return; }
+  const cx = t.closest('[data-copyxn]'); if (cx){ try{ await navigator.clipboard.writeText('Chưa xác nhận đã nhận và đọc:\n' + cx.dataset.copyxn); toast('Đã sao chép danh sách'); }catch(e){ toast('Không sao chép được, hãy bôi đen và chép tay'); } return; }
+  const rp = t.closest('[data-reply]'); if (rp){ const gy = D.gopy.find(x=>x.id===rp.dataset.reply); replyId = gy.id; $('rpQ').textContent = cbName(gy.chibo) + ': ' + gy.noiDung; $('rpText').value = gy.phanHoi || ''; PEND.rp = (gy.phanHoiFiles||[]).map(f=>({id:f.id, ten:f.ten})); drawPend('rp'); $('dlgReply').showModal(); return; }
   const vf = t.closest('[data-vbf]'); if (vf){ vbFilter = vf.dataset.vbf; renderVb(); return; }
   const qf = t.closest('[data-nqf]'); if (qf){ nqFilter = qf.dataset.nqf; renderNq(); return; }
   const nf = t.closest('[data-nvf]'); if (nf){ nvFilter = nf.dataset.nvf; renderNv(); return; }
@@ -2181,7 +2209,7 @@ document.addEventListener('click', async e => {
     catch(err){ if (isAuthErr(err)) logout(err.message); else toast(err.message); }
     finally{ b.disabled = false; b.innerHTML = old; }
   }
-  if (a === 'nhan') await act('nhan', {vb:id}, 'Đã xác nhận nhận văn bản', b);
+  if (a === 'nhan') await act('nhan', {vb:id}, 'Đã xác nhận đã nhận và đọc văn bản', b);
   if (a === 'reset'){ resetUser = b.dataset.u; $('rsWho').textContent = 'Tài khoản: ' + resetUser; $('rsP').value = genPw(); $('rsForce').checked = true; $('dlgReset').showModal(); }
   if (a === 'edittk'){ const tk = D.taikhoan.find(x=>x.tenDangNhap===b.dataset.u); editUser = tk; $('teWho').textContent = 'Tài khoản: ' + tk.tenDangNhap; $('teName').value = tk.tenHienThi || '';
     fillSelect($('teCb'), chibos(), '— Chọn chi bộ —'); fillSelect($('teCq'), coquans(), '— Chọn cơ quan —'); $('teCb').value = tk.chibo || ''; $('teCq').value = tk.coquan || '';
@@ -2298,12 +2326,13 @@ $('fGy').addEventListener('submit', async e => {
   const d = {coquan:$('gyCq').value, loai:$('gyLoai').value, noiDung:$('gyNoiDung').value.trim()};
   if (!d.coquan){ toast('Chọn cơ quan nhận'); return; }
   if (!d.noiDung){ toast('Nhập nội dung góp ý'); return; }
-  if (await act('guiGopY', {d}, 'Đã gửi tới ' + cqShort(d.coquan), e.submitter)) $('gyNoiDung').value = '';
+  d.files = PEND.gy.map(f=>({id:f.id}));
+  if (await act('guiGopY', {d}, 'Đã gửi tới ' + cqShort(d.coquan), e.submitter)){ $('gyNoiDung').value = ''; PEND.gy = []; drawPend('gy'); }
 });
 $('fReply').addEventListener('submit', async e => {
   if (!e.submitter || e.submitter.value !== 'save') return;
   e.preventDefault();
-  if (await act('phanHoiGopY', {id: replyId, noiDung: $('rpText').value}, 'Đã gửi phản hồi', e.submitter)) $('dlgReply').close();
+  if (await act('phanHoiGopY', {id: replyId, noiDung: $('rpText').value, files: PEND.rp.map(f=>({id:f.id}))}, 'Đã gửi phản hồi', e.submitter)){ PEND.rp = []; drawPend('rp'); $('dlgReply').close(); }
 });
 $('fReset').addEventListener('submit', async e => {
   if (!e.submitter || e.submitter.value !== 'save') return;
