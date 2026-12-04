@@ -11,6 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PC-HOAXUAN">
+
+
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
@@ -190,6 +193,15 @@ td.wrap{white-space:normal;min-width:220px;overflow-wrap:anywhere}
 .grid-ed input.empty-cell{border-color:var(--accent)}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
 dialog.wide{width:min(980px,calc(100vw - 24px))}
+.vw-body{overflow:auto;max-height:calc(100vh - 190px);-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff;color:#111}
+.vw-body img{max-width:100%;height:auto;display:block;margin:0 auto}
+.vw-body iframe{width:100%;height:calc(100vh - 230px);min-height:360px;border:0}
+.vw-body .dx p{margin:0 0 8px;line-height:1.5;font-size:15px;overflow-wrap:anywhere}
+.vw-body .dx table,.vw-body table.xs{border-collapse:collapse;margin:8px 0;font-size:13.5px}
+.vw-body .dx td,.vw-body table.xs td{border:1px solid #bbb;padding:4px 6px;vertical-align:top}
+.vw-body .tbw{overflow-x:auto}
+.vw-body pre{white-space:pre-wrap;margin:0;font:14px/1.5 inherit}
+.vw-note{color:var(--muted);font-size:13px;margin:0 0 10px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog form,.dlg{padding:18px;display:flex;flex-direction:column;gap:12px}
 dialog h3{margin:0;font-size:17px;overflow-wrap:anywhere}
@@ -628,6 +640,13 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
   <div class="dlg-actions"><button class="btn primary" id="ttClose">Đóng</button></div>
 </div></dialog>
 
+<!-- Xem tệp ngay trong ứng dụng -->
+<dialog id="dlgView" class="wide"><div class="dlg">
+  <h3 id="vwTitle"></h3>
+  <div id="vwBody" class="vw-body"></div>
+  <div class="dlg-actions"><button class="btn" id="vwDl" type="button">Tải về</button><button class="btn primary" id="vwClose" type="button">Đóng</button></div>
+</div></dialog>
+
 <!-- Phản hồi góp ý -->
 <dialog id="dlgReply"><form id="fReply" method="dialog">
   <h3>Phản hồi góp ý</h3><div class="where" id="rpQ"></div>
@@ -802,7 +821,7 @@ const stOf = (nv,cb) => (report(nv,cb)||{}).trangThai || 'chua';
 const isLate = (t,cb) => t.han < TODAY && stOf(t.id,cb) !== 'xong';
 const seen = (loai,ref,cb) => D.daxem.some(x=>x.loai===loai && x.ref===ref && x.chibo===(cb||myCb()));
 const ST = {chua:'Chưa thực hiện', nhap:'Đang thực hiện (nháp)', xong:'Hoàn thành'};
-const filesHtml = list => (list && list.length) ? '<div class="files">'+list.map(f=>'<button class="file" data-act="file" data-id="'+esc(f.id)+'" title="Tải về">📎 '+esc(f.ten)+(f.size?' · '+fmtSize(f.size):'')+'</button>').join('')+'</div>' : '';
+const filesHtml = list => (list && list.length) ? '<div class="files">'+list.map(f=>'<button class="file" data-act="file" data-id="'+esc(f.id)+'" title="Bấm để xem">📎 '+esc(f.ten)+(f.size?' · '+fmtSize(f.size):'')+'</button>').join('')+'</div>' : '';
 const linkHtml = (u, txt) => safeUrl(u) ? '<div><a class="ext" href="'+esc(safeUrl(u))+'" target="_blank" rel="noopener">'+(txt||'Mở đường dẫn ↗')+'</a></div>' : '';
 function dueTag(han, done){
   if (done) return '<span class="tag gray">Đã xong</span>';
@@ -1665,6 +1684,87 @@ function downloadBlob(blob, name){
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
+
+/* ---------- xem tệp ngay trong ứng dụng ---------- */
+let VW = null;
+async function docxToHtml(buf){
+  const z = await unzip(buf), xml = await zipText(z, 'word/document.xml');
+  if (!xml) throw new Error('Không đọc được tệp Word.');
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const kids = (el, n) => [...el.childNodes].filter(c => c.nodeType === 1 && c.localName === n);
+  const first = (el, n) => kids(el, n)[0] || null;
+  const on = e => e && e.getAttributeNS(W, 'val') !== '0' && e.getAttributeNS(W, 'val') !== 'false';
+  function runs(el){
+    let h = '';
+    [...el.childNodes].forEach(c => {
+      if (c.nodeType !== 1) return;
+      if (c.localName === 'r'){
+        const rp = first(c, 'rPr'); let t = '';
+        [...c.childNodes].forEach(x => {
+          if (x.nodeType !== 1) return;
+          if (x.localName === 't') t += esc(x.textContent);
+          else if (x.localName === 'tab') t += '&emsp;';
+          else if (x.localName === 'br' || x.localName === 'cr') t += '<br>';
+        });
+        if (!t) return;
+        if (rp){ if (on(first(rp,'b'))) t = '<b>'+t+'</b>'; if (on(first(rp,'i'))) t = '<i>'+t+'</i>'; const u = first(rp,'u'); if (u && u.getAttributeNS(W,'val') !== 'none') t = '<u>'+t+'</u>'; }
+        h += t;
+      } else if (['hyperlink','smartTag','ins','sdt','sdtContent','fldSimple'].includes(c.localName)) h += runs(c);
+    });
+    return h;
+  }
+  function para(p){
+    const pp = first(p, 'pPr'); let st = '', pre = '';
+    if (pp){
+      const jc = first(pp, 'jc'); const v = jc && jc.getAttributeNS(W, 'val');
+      if (v === 'center') st += 'text-align:center;'; else if (v === 'right' || v === 'end') st += 'text-align:right;'; else if (v === 'both') st += 'text-align:justify;';
+      const ind = first(pp, 'ind'); const l = ind && parseInt(ind.getAttributeNS(W, 'left') || ind.getAttributeNS(W, 'start') || '0', 10);
+      if (l > 0) st += 'margin-left:' + Math.min(l / 20, 80) + 'px;';
+      if (first(pp, 'numPr')) pre = '• ';
+    }
+    const h = runs(p);
+    return h || pre ? '<p style="'+st+'">'+pre+h+'</p>' : '<p>&nbsp;</p>';
+  }
+  function table(t){
+    let h = '<div class="tbw"><table>';
+    kids(t, 'tr').forEach(tr => { h += '<tr>'; kids(tr, 'tc').forEach(tc => { h += '<td>'+block(tc)+'</td>'; }); h += '</tr>'; });
+    return h + '</table></div>';
+  }
+  function block(el){
+    let h = '';
+    [...el.childNodes].forEach(c => { if (c.nodeType !== 1) return; if (c.localName === 'p') h += para(c); else if (c.localName === 'tbl') h += table(c); else if (c.localName === 'sdt'){ const sc = first(c, 'sdtContent'); if (sc) h += block(sc); } });
+    return h;
+  }
+  const body = doc.getElementsByTagNameNS(W, 'body')[0];
+  return '<div class="dx">' + block(body) + '</div>';
+}
+function gridToHtml(g){
+  const max = 300, rows = g.slice(0, max);
+  const n = Math.max(1, ...rows.map(r => r.length));
+  return '<div class="tbw"><table class="xs">' + rows.map(r => '<tr>' + Array.from({length:n}, (_, i) => '<td>'+esc(r[i] == null ? '' : r[i])+'</td>').join('') + '</tr>').join('') + '</table></div>' + (g.length > max ? '<p class="vw-note">Chỉ hiển thị '+max+' dòng đầu, hãy tải về để xem đầy đủ.</p>' : '');
+}
+async function openFileView(f){
+  const blob = b64ToBlob(f.data, f.mime), name = f.ten || 'tep', ext = (name.split('.').pop() || '').toLowerCase();
+  const body = $('vwBody'); let html = '', url = null;
+  $('vwTitle').textContent = name; body.innerHTML = '<p class="vw-note">Đang mở…</p>';
+  if (VW && VW.url) URL.revokeObjectURL(VW.url);
+  VW = {blob, name, url: null};
+  if (!$('dlgView').open) $('dlgView').showModal();
+  try{
+    if (/^image\//.test(blob.type) || ['png','jpg','jpeg','gif','webp'].includes(ext)){ url = URL.createObjectURL(blob); html = '<img src="'+url+'" alt="">'; }
+    else if (ext === 'pdf' || blob.type === 'application/pdf'){ url = URL.createObjectURL(new Blob([blob], {type:'application/pdf'})); html = '<iframe src="'+url+'" title="'+esc(name)+'"></iframe><p class="vw-note">Nếu không cuộn được, bấm <a href="'+url+'" target="_blank" rel="noopener">mở toàn màn hình</a>.</p>'; }
+    else if (ext === 'docx') html = await docxToHtml(await blob.arrayBuffer());
+    else if (ext === 'xlsx') html = gridToHtml(await readXlsx(blob));
+    else if (['txt','csv','md'].includes(ext)) html = '<pre>'+esc(await blob.text())+'</pre>';
+    else html = '<p class="vw-note">Định dạng .'+esc(ext)+' chưa xem trực tiếp được trong ứng dụng. Bấm “Tải về” để mở bằng ứng dụng khác.</p>';
+    if (ext === 'docx') html = '<p class="vw-note">Bản xem nhanh, có thể khác định dạng gốc (ảnh, khung hình không hiển thị). Bấm “Tải về” để mở đầy đủ.</p>' + html;
+  }catch(err){ html = '<p class="vw-note">Không xem trực tiếp được tệp này ('+esc(err.message || 'lỗi')+'). Bấm “Tải về” để mở bằng ứng dụng khác.</p>'; }
+  VW.url = url; body.innerHTML = html; body.scrollTop = 0;
+}
+$('vwClose').addEventListener('click', () => $('dlgView').close());
+$('vwDl').addEventListener('click', () => { if (VW) downloadBlob(VW.blob, VW.name); });
+$('dlgView').addEventListener('close', () => { if (VW && VW.url) URL.revokeObjectURL(VW.url); $('vwBody').innerHTML = ''; VW = null; });
 const safeName = s => String(s).replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,80) || 'tep';
 
 /* ---------- đọc tệp mẫu .xlsx / .csv (không cần thư viện ngoài) ---------- */
@@ -1984,7 +2084,7 @@ document.addEventListener('click', async e => {
   const a = b.dataset.act, id = b.dataset.id;
   if (a === 'file'){
     const old = b.innerHTML; b.disabled = true; b.innerHTML = '<span class="spin"></span> Đang tải…';
-    try{ const f = await api('getFile', {id}); downloadBlob(b64ToBlob(f.data, f.mime), f.ten); }
+    try{ const f = await api('getFile', {id}); await openFileView(f); }
     catch(err){ if (isAuthErr(err)) logout(err.message); else toast(err.message); }
     finally{ b.disabled = false; b.innerHTML = old; }
   }
