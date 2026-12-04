@@ -14,6 +14,9 @@
 
 
 
+
+
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
@@ -183,6 +186,7 @@ td.wrap{white-space:normal;min-width:220px;overflow-wrap:anywhere}
 .scard{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .scard .meta{flex:1 1 200px}
 /* bảng nhập số liệu */
+.one-ed,.ngb{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;padding:2px 0}.ng{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:6px 10px 10px;margin:0;grid-column:1/-1}.ng legend{font-size:13px;font-weight:700;padding:0 6px;color:var(--accent)}.ng .ng{border-left-color:var(--gold)}.ng .ng legend{color:var(--fg)}.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.one-ed .f b{font-size:15px;font-weight:600}
 .grid-ed{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
 .grid-ed table{font-size:14px}
 .grid-ed th{background:var(--gray-soft);color:var(--fg);text-transform:none;letter-spacing:0;font-size:13px;white-space:normal;min-width:90px}
@@ -254,8 +258,8 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
 .nv-i:hover{background:var(--gray-soft)}
 .nv-i svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .nv-i.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
-.nv-i .bd{margin-left:auto;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accent);color:#fff}
-.nv-i .bd.g{background:var(--gray-soft);color:var(--muted)}
+.nv-i .bd{white-space:nowrap;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--accent);color:#fff}
+.nv-i .bd:first-of-type{margin-left:auto}.nv-i .bd+.bd{margin-left:6px}.nv-i .bd.nw{background:#d92d20;animation:nwp 1.6s ease-in-out infinite}@keyframes nwp{50%{box-shadow:0 0 0 4px rgba(217,45,32,.2)}}.nv-i .bd.g{background:var(--gray-soft);color:var(--muted)}
 @media (min-width:900px){
   .shell{display:grid;grid-template-columns:268px minmax(0,1fr);max-width:1320px;margin:0 auto}
   #side{position:sticky;top:60px;align-self:start;height:calc(100vh - 60px);transform:none;width:auto;background:transparent;box-shadow:none;padding:16px 8px;transition:none}
@@ -774,9 +778,11 @@ async function load(quiet, force){
   if (!quiet && !D) setNote('Đang tải dữ liệu…');
   try{
     const data = await api('getAll');
+    const before = D ? totalNew() : -1;
     D = data; if (D.today) TODAY = D.today;
     if (D.logo !== undefined) { store.set('logo', D.logo || ''); paintLogo(); }
     setNote('');
+    if (before >= 0 && quiet){ const after = totalNew(); if (after > before) toast('Có ' + (after - before) + ' nội dung mới'); }
     // Không vẽ lại khi người dùng đang gõ trong hộp thoại (tránh mất nội dung đang nhập)
     if (force || !document.querySelector('dialog[open]')) render();
     if (D.me.doiMatKhau && !$('dlgPw').open) openPw(true);
@@ -925,6 +931,8 @@ function newItems(v){
   return [];
 }
 
+const totalNew = () => ['vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','gopy'].reduce((n, v) => n + newItems(v).length, 0);
+
 /* ---------- vẽ giao diện ---------- */
 function render(){
   if (!D) return;
@@ -969,8 +977,10 @@ function renderNav(){
   const items = ['home','vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','gopy'].concat(ov ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
   $('side').innerHTML = '<div class="side-h">Chức năng</div>' + items.map(v => {
     let bd = '';
+    const nn = v === 'home' ? 0 : newItems(v).length;
     if (v === 'nhiemvu'){ const n = cb ? D.nhiemvu.filter(t=>stOf(t.id,cb)!=='xong').length : D.nhiemvu.filter(t=>targets(t).some(c=>isLate(t,c))).length; if (n) bd = '<span class="bd'+(cb?' g':'')+'">'+n+'</span>'; }
-    else if (v !== 'home'){ const n = newItems(v).length; if (n) bd = '<span class="bd">'+n+'</span>'; }
+    if (nn) bd = (v === 'nhiemvu' ? bd : '') + '<span class="bd nw" title="'+nn+' mục mới">MỚI '+nn+'</span>';
+    else if (v !== 'home' && v !== 'nhiemvu'){ /* không có mục mới */ }
     return '<button class="nv-i'+(view===v?' on':'')+'" data-go="'+v+'"'+(view===v?' aria-current="page"':'')+'><svg viewBox="0 0 24 24">'+ICONS[v]+'</svg><span>'+esc(v==='home'?'Tổng quan':VIEWS[v])+'</span>'+bd+'</button>'; }).join('') +
     '<div class="side-h" style="margin-top:10px">Tài khoản</div><button class="nv-i" data-menu-go="pw"><span>🔑 Đổi mật khẩu</span></button><button class="nv-i" data-menu-go="logout"><span>⎋ Đăng xuất</span></button>';
 }
@@ -1126,7 +1136,7 @@ function renderNv(){
       const st = stOf(t.id,cb), r = report(t.id,cb);
       right = '<span class="pill s-'+st+'">'+ST[st]+'</span>';
       if (r && r.xongLuc) right += '<span class="due">xong '+esc(fmtTime(r.xongLuc))+'</span>';
-      foot = '<button class="btn'+(st==='xong'?'':' primary')+'" data-open-nv="'+esc(t.id)+'">'+(st==='xong'?'Xem / cập nhật báo cáo':st==='nhap'?'Tiếp tục thực hiện':'Thực hiện nhiệm vụ')+'</button>';
+      foot = (r && r.nguoi ? '<div class="meta">Người báo cáo: <b>'+esc(r.nguoi)+'</b>'+(r.sdt ? ' · <a href="tel:'+esc(String(r.sdt).replace(/[^\d+]/g,''))+'">'+esc(r.sdt)+'</a>' : '')+'</div>' : '') + '<button class="btn'+(st==='xong'?'':' primary')+'" data-open-nv="'+esc(t.id)+'">'+(st==='xong'?'Xem / cập nhật báo cáo':st==='nhap'?'Tiếp tục thực hiện':'Thực hiện nhiệm vụ')+'</button>';
     } else {
       const tg = targets(t), dn = tg.filter(c=>stOf(t.id,c)==='xong').length, lt = tg.filter(c=>isLate(t,c)).length;
       foot = '<div class="bar"><i style="width:'+(tg.length?Math.round(dn/tg.length*100):0)+'%"></i></div><span class="count">Hoàn thành '+dn+'/'+tg.length+(lt?' · <span class="hot">'+lt+' quá hạn</span>':'')+'</span>'+
@@ -1168,9 +1178,46 @@ function formHtml(m, data, ro){
   });
   return h + '</div>';
 }
+const cap = t => t ? String(t).charAt(0).toUpperCase() + String(t).slice(1) : t;
+const colPath = (m, i) => (m.paths && m.paths[i] && m.paths[i].length) ? m.paths[i] : [m.cols[i]];
+const colFull = (m, i) => colPath(m, i).join(' – ');
+function headHtml(m){
+  const P = m.cols.map((_, i) => colPath(m, i)), L = Math.max(...P.map(p => p.length));
+  if (L === 1) return '<tr>'+m.cols.map(c=>'<th>'+esc(cap(c))+'</th>').join('')+'</tr>';
+  let h = '';
+  for (let lv = 0; lv < L; lv++){
+    h += '<tr>'; let c = 0;
+    while (c < P.length){
+      const p = P[c];
+      if (p.length <= lv){ c++; continue; }
+      const key = q => q.slice(0, lv + 1).join('\u0001'); let e = c + 1;
+      while (e < P.length && P[e].length > lv && key(P[e]) === key(p)) e++;
+      h += '<th colspan="'+(e-c)+'"'+(p.length === lv + 1 ? ' rowspan="'+(L-lv)+'"' : '')+'>'+esc(cap(p[lv]))+'</th>'; c = e;
+    }
+    h += '</tr>';
+  }
+  return h;
+}
+function nestHtml(m, idx, lv, d0, readonly){
+  let h = '', i = 0;
+  while (i < idx.length){
+    const c = idx[i], p = colPath(m, c);
+    if (p.length <= lv + 1){
+      h += '<label class="f">'+esc(cap(p[lv]))+(readonly ? '<b>'+(d0[c] ? esc(d0[c]) : '—')+'</b>' : '<input data-r="0" data-c="'+c+'" value="'+esc(d0[c]||'')+'" '+(i === 0 && lv === 0 && !COT_TUY_CHON.test(m.cols[c]) && !/^\d/.test(String(d0[c]||'')) && !numCol(m, c) ? '' : 'inputmode="decimal" ')+'autocomplete="off" enterkeyhint="next">')+'</label>'; i++; continue;
+    }
+    let e = i + 1; while (e < idx.length && colPath(m, idx[e]).length > lv + 1 && colPath(m, idx[e])[lv] === p[lv]) e++;
+    h += '<fieldset class="ng"><legend>'+esc(cap(p[lv]))+'</legend><div class="ngb">'+nestHtml(m, idx.slice(i, e), lv + 1, d0, readonly)+'</div></fieldset>'; i = e;
+  }
+  return h;
+}
+const numCol = (m, c) => !/loại hình|tên|họ|đơn vị|ghi ch[uú]/i.test(m.cols[c]);
 function gridHtml(mau, data, readonly){
   if (mau.form) return formHtml(mau, data, readonly);
-  const cols = mau.cols, head = '<tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+(mau.free&&!readonly?'<th></th>':'')+'</tr>';
+  if (!mau.free && mau.rows.length === 1 && mau.rows[0].every(c => c === '') && mau.cols.length >= 3){
+    const d0 = (data || [])[0] || [];
+    return '<div class="one-ed">'+nestHtml(mau, mau.cols.map((_, i) => i), 0, d0, readonly)+'</div>';
+  }
+  const cols = mau.cols, head = (mau.free ? '<tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+(readonly?'':'<th></th>')+'</tr>' : headHtml(mau));
   let body = '';
   if (mau.free){
     const rows = (data && data.length) ? data : (readonly ? [] : [cols.map(()=>''), cols.map(()=>'')]);
@@ -1207,6 +1254,7 @@ function openNv(id){
   } else {
     h += '<label class="f"><span class="lbl">Nội dung báo cáo Đảng ủy *</span><textarea id="nvKq" maxlength="4000" style="min-height:150px" placeholder="Kết quả thực hiện, số liệu, sản phẩm…">'+esc(r.ketQua||'')+'</textarea></label>';
   }
+  h += '<div class="row2"><label class="f"><span class="lbl">Người báo cáo *</span><input id="nvNguoi" maxlength="80" autocomplete="name" value="'+esc(r.nguoi || store.get('bc.nguoi.'+cb) || '')+'" placeholder="Họ và tên"></label><label class="f"><span class="lbl">Số điện thoại liên hệ *</span><input id="nvSdt" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" value="'+esc(r.sdt || store.get('bc.sdt.'+cb) || '')+'" placeholder="0905…"></label></div>';
   h += '<div class="lbl">Tệp báo cáo'+(t.yeuCauFile?' * (bắt buộc)':' (nếu có)')+'</div><div class="row"><div class="files" id="nvFiles"></div><label class="btn">📎 Chọn tệp<input type="file" multiple id="nvUp"></label></div>';
   $('nvBody').innerHTML = h;
   $('nvDraft').hidden = st === 'xong';
@@ -1220,11 +1268,11 @@ function drawNvFiles(){
 function nvValues(){
   const t = D.nhiemvu.find(x=>x.id===NVCTX.id);
   const grid = t.loai==='solieu' && t.mau ? readGrid($('nvGrid'), t.mau) : [];
-  return {t, grid, ketQua: ($('nvKq')||{}).value || ''};
+  return {t, grid, ketQua: ($('nvKq')||{}).value || '', nguoi: (($('nvNguoi')||{}).value || '').trim(), sdt: (($('nvSdt')||{}).value || '').trim()};
 }
 function checkNv(){
-  const {t, grid, ketQua} = nvValues();
-  const msg = thieu(t, ketQua, grid, NVCTX.files);
+  const {t, grid, ketQua, nguoi, sdt} = nvValues();
+  const msg = thieu(t, ketQua, grid, NVCTX.files) || (!nguoi ? 'Cần nhập tên người báo cáo.' : !sdtOk(sdt) ? 'Cần nhập số điện thoại liên hệ hợp lệ (9–11 chữ số).' : '');
   const b = $('nvDone');
   b.classList.toggle('dim', !!msg); b.setAttribute('aria-disabled', String(!!msg));
   $('nvHint').textContent = msg ? '⚠ ' + msg : ''; $('nvHint').hidden = !msg;
@@ -1232,13 +1280,16 @@ function checkNv(){
   $$('#nvGrid input[data-r]').forEach(i=>i.classList.toggle('empty-cell', !!msg && !i.value.trim() && !COT_TUY_CHON.test(tt.mau.cols[+i.dataset.c])));
   return msg;
 }
+const sdtNorm = v => { let d = String(v || '').replace(/[\s.\-()]/g, ''); if (d.startsWith('+84')) d = '0' + d.slice(3); return d; };
+const sdtOk = v => /^0\d{8,10}$/.test(sdtNorm(v));
 async function saveNv(hoanThanh, btn){
-  const {t, grid, ketQua} = nvValues();
+  const {t, grid, ketQua, nguoi, sdt} = nvValues();
   if (hoanThanh){
     const msg = checkNv();
     if (msg){ toast(msg); const k = $('nvKq'); if (t.loai!=='solieu' && k) k.focus(); return; }
   }
-  const ok = await act('luuBaoCao', {nv: t.id, ketQua, duLieu: grid, files: NVCTX.files.map(f=>({id:f.id})), hoanThanh}, hoanThanh ? 'Đã hoàn thành và báo cáo Đảng ủy' : 'Đã lưu nháp', btn);
+  if (nguoi) store.set('bc.nguoi.'+myCb(), nguoi); if (sdtOk(sdt)) store.set('bc.sdt.'+myCb(), sdtNorm(sdt));
+  const ok = await act('luuBaoCao', {nv: t.id, ketQua, nguoi, sdt: sdtNorm(sdt), duLieu: grid, files: NVCTX.files.map(f=>({id:f.id})), hoanThanh}, hoanThanh ? 'Đã hoàn thành và báo cáo Đảng ủy' : 'Đã lưu nháp', btn);
   if (ok) $('dlgNv').close();
 }
 
@@ -1254,10 +1305,10 @@ function openKq(id){
     '<details class="sub"'+(chL.length&&chL.length<=20?' open':'')+'><summary>Chưa thực hiện ('+chL.length+')</summary><div class="chips">'+(chL.map(c=>'<span class="chip'+(isLate(t,c)?' late':'')+'">'+esc(cbName(c))+'</span>').join('')||'<span class="meta">Tất cả đã thực hiện</span>')+'</div>'+
     (chL.length?'<button class="btn" type="button" data-copychua="'+esc(t.id)+'">📋 Sao chép danh sách để nhắc</button>':'')+'</details>'+
     '<details class="sub"><summary>Đã thực hiện ('+dnL.length+')</summary><div class="chips">'+(dnL.map(c=>'<span class="chip ok">'+esc(cbName(c))+'</span>').join('')||'<span class="meta">Chưa có chi bộ nào</span>')+'</div></details>';
-  h += '<div class="tbl"><table><thead><tr><th>Chi bộ</th><th>Trạng thái</th><th>Hoàn thành lúc</th><th>Nội dung báo cáo</th><th>Tệp</th></tr></thead><tbody>'+
+  h += '<div class="tbl"><table><thead><tr><th>Chi bộ</th><th>Trạng thái</th><th>Hoàn thành lúc</th><th>Người báo cáo</th><th>Nội dung báo cáo</th><th>Tệp</th></tr></thead><tbody>'+
     tg.map(c=>{ const r = report(t.id,c), st = stOf(t.id,c);
       const tag = st==='xong' ? (String(r.xongLuc).slice(0,10) <= t.han ? '<span class="pill s-xong">Đúng hạn</span>' : '<span class="pill s-nhap">Trễ hạn</span>') : (t.han < TODAY ? '<span class="pill p-thuchien">Quá hạn</span>' : '<span class="pill s-chua">'+ST[st]+'</span>');
-      return '<tr><td>'+esc(cbName(c))+'</td><td>'+tag+'</td><td>'+esc(r&&r.xongLuc?fmtTime(r.xongLuc):'')+'</td><td class="wrap">'+esc(r&&st==='xong'?r.ketQua:'')+'</td><td>'+(r&&st==='xong'?filesHtml(r.files):'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
+      return '<tr><td>'+esc(cbName(c))+'</td><td>'+tag+'</td><td>'+esc(r&&r.xongLuc?fmtTime(r.xongLuc):'')+'</td><td>'+(r&&r.nguoi?esc(r.nguoi)+(r.sdt?'<br><a href="tel:'+esc(String(r.sdt).replace(/[^\d+]/g,''))+'">'+esc(r.sdt)+'</a>':''):'')+'</td><td class="wrap">'+esc(r&&st==='xong'?r.ketQua:'')+'</td><td>'+(r&&st==='xong'?filesHtml(r.files):'')+'</td></tr>'; }).join('')+'</tbody></table></div>';
   if (t.loai==='solieu' && t.mau){
     h += '<div class="lbl">Số liệu từng chi bộ</div>';
     tg.forEach(c=>{ const r = report(t.id,c); if (r && r.trangThai==='xong') h += '<details class="sub"><summary>'+esc(cbName(c))+'</summary>'+gridHtml(t.mau, r.duLieu, true)+'</details>'; });
@@ -1332,13 +1383,13 @@ function exportKq(){
       t.mau.rows.forEach((tr,ri)=>{ if (t.mau.form.k[ri] !== 'i') return;
         t.mau.form.c.forEach(ci=>{ rows.push([cbName(c), ok?'Hoàn thành':'Chưa hoàn thành', mucPath(t.mau, ri), t.mau.cols[ci], ok ? ((g[ri]||[])[ci]||'') : '']); }); }); });
   } else if (t.loai==='solieu' && t.mau){
-    rows.push(['Chi bộ', 'Trạng thái'].concat(t.mau.cols));
+    rows.push(['Chi bộ', 'Trạng thái'].concat(t.mau.cols.map((_, i) => colFull(t.mau, i))).concat(['Người báo cáo', 'Số điện thoại']));
     tg.forEach(c=>{ const r = report(t.id,c), ok = r && r.trangThai==='xong';
       const lines = t.mau.free ? (ok && r.duLieu && r.duLieu.length ? r.duLieu : [[]]) : t.mau.rows.map((tr,ri)=>tr.map((cell,ci)=> cell!=='' ? cell : (ok ? ((r.duLieu||[])[ri]||[])[ci]||'' : '')));
-      lines.forEach(l=>rows.push([cbName(c), ok?'Hoàn thành':'Chưa hoàn thành'].concat(t.mau.cols.map((_,i)=>l[i]??'')))); });
+      lines.forEach(l=>rows.push([cbName(c), ok?'Hoàn thành':'Chưa hoàn thành'].concat(t.mau.cols.map((_,i)=>l[i]??'')).concat([r&&r.nguoi||'', r&&r.sdt||'']))); });
   } else {
-    rows.push(['Chi bộ','Trạng thái','Hoàn thành lúc','Nội dung báo cáo']);
-    tg.forEach(c=>{ const r = report(t.id,c), ok = r && r.trangThai==='xong'; rows.push([cbName(c), ok?(String(r.xongLuc).slice(0,10)<=t.han?'Đúng hạn':'Trễ hạn'):(t.han<TODAY?'Quá hạn':'Chưa hoàn thành'), ok?fmtTime(r.xongLuc):'', ok?r.ketQua:'']); });
+    rows.push(['Chi bộ','Trạng thái','Hoàn thành lúc','Nội dung báo cáo','Người báo cáo','Số điện thoại']);
+    tg.forEach(c=>{ const r = report(t.id,c), ok = r && r.trangThai==='xong'; rows.push([cbName(c), ok?(String(r.xongLuc).slice(0,10)<=t.han?'Đúng hạn':'Trễ hạn'):(t.han<TODAY?'Quá hạn':'Chưa hoàn thành'), ok?fmtTime(r.xongLuc):'', ok?r.ketQua:'', r&&r.nguoi||'', r&&r.sdt||'']); });
   }
   downloadBlob(xlsxBlob([[t.tieuDe],['Hạn: '+fmt(t.han)+' · Xuất lúc '+fmtTime(D.now)],[]].concat(rows), 'Tong hop'), safeName(t.tieuDe)+'.xlsx');
 }
@@ -1602,9 +1653,10 @@ function renderInputs(){
     box.innerHTML = '<div class="tg"><div class="quick"><label class="chip"><input type="checkbox" data-all'+(all?' checked':'')+'> <b>Tất cả chi bộ ('+chibos().length+')</b></label>'+
       groups.map(([k, ten, list])=>'<button type="button" class="chip" data-grp-quick="'+k+'">'+esc(ten)+' ('+list.length+')</button>').join('')+
       '<button type="button" class="chip" data-grp-quick="__none">Bỏ chọn</button></div>'+
-      '<div class="groups"'+(all?' hidden':'')+'>'+groups.map(([k, ten, list])=>'<fieldset><legend><label class="inl"><input type="checkbox" data-grp="'+k+'"> '+esc(ten)+' ('+list.length+')</label></legend><div class="kids">'+
+      '<div class="groups">'+groups.map(([k, ten, list])=>'<fieldset><legend><label class="inl"><input type="checkbox" data-grp="'+k+'"> '+esc(ten)+' ('+list.length+')</label></legend><div class="kids">'+
         list.map(c=>'<label class="inl"><input type="checkbox" data-cb="'+esc(c.id)+'" data-g="'+k+'"'+(keep.has(c.id)?' checked':'')+'> '+esc(c.ten)+'</label>').join('')+'</div></fieldset>').join('')+'</div>'+
-      '<div class="sum"></div></div>';
+      '<div class="tg-hint meta" hidden>Chọn một khối ở trên để hiển thị danh sách chi bộ, hoặc chọn “Tất cả chi bộ”.</div><div class="sum"></div></div>';
+    box._act = new Set(groups.filter(g => g[2].some(c => keep.has(c.id))).map(g => g[0]));
     syncTargets(box);
   });
   if (isAdmin()) $$('select[data-nhom]').forEach(s => { const v = s.value; s.innerHTML = NHOM.map(n=>'<option value="'+n[0]+'">'+n[1]+'</option>').join(''); s.value = v || 'tdp'; });
@@ -1616,8 +1668,10 @@ function renderInputs(){
 function pickTargets(key){ const box = document.querySelector('[data-targets="'+key+'"]'); return { tatCa: box.querySelector('input[data-all]').checked, chibos: [...box.querySelectorAll('input[data-cb]:checked')].map(i=>i.dataset.cb) }; }
 /* Đồng bộ ô chọn nhóm / từng chi bộ và dòng tóm tắt */
 function syncTargets(box){
-  const all = box.querySelector('input[data-all]').checked;
-  box.querySelector('.groups').hidden = all;
+  const all = box.querySelector('input[data-all]').checked, act = box._act || (box._act = new Set());
+  box.querySelectorAll('input[data-cb]').forEach(i => { if (all){ i.checked = true; i.disabled = true; } else if (i.disabled){ i.disabled = false; i.checked = false; } });
+  box.querySelectorAll('.groups fieldset').forEach(f => { const k = f.querySelector('input[data-grp]').dataset.grp; f.hidden = !(all || act.has(k) || f.querySelector('input[data-cb]:checked')); });
+  box.querySelector('.tg-hint').hidden = all || [...box.querySelectorAll('.groups fieldset')].some(f => !f.hidden);
   box.querySelectorAll('input[data-grp]').forEach(g => {
     const kids = [...box.querySelectorAll('input[data-g="'+g.dataset.grp+'"]')], n = kids.filter(k=>k.checked).length;
     g.checked = n === kids.length && n > 0; g.indeterminate = n > 0 && n < kids.length;
@@ -1631,15 +1685,18 @@ function syncTargets(box){
 }
 document.addEventListener('change', e => {
   const box = e.target.closest('[data-targets]'); if (!box) return;
+  if (e.target.matches('input[data-all]') && !e.target.checked) box._act = new Set();
   if (e.target.matches('input[data-grp]')) box.querySelectorAll('input[data-g="'+e.target.dataset.grp+'"]').forEach(k=>k.checked = e.target.checked);
   syncTargets(box);
 });
 document.addEventListener('click', e => {
   const q = e.target.closest('[data-grp-quick]'); if (!q) return;
   const box = q.closest('[data-targets]'), k = q.dataset.grpQuick;
+  const wasAll = box.querySelector('input[data-all]').checked, act = box._act || (box._act = new Set());
   box.querySelector('input[data-all]').checked = false;
-  if (k === '__none') box.querySelectorAll('input[data-cb]').forEach(i=>i.checked = false);
-  else { const kids = [...box.querySelectorAll('input[data-g="'+k+'"]')], on = kids.every(i=>i.checked); kids.forEach(i=>i.checked = !on); }
+  box.querySelectorAll('input[data-cb]').forEach(i => { i.disabled = false; if (wasAll) i.checked = false; });
+  if (k === '__none'){ box.querySelectorAll('input[data-cb]').forEach(i=>i.checked = false); act.clear(); }
+  else { const kids = [...box.querySelectorAll('input[data-g="'+k+'"]')], on = !wasAll && kids.every(i=>i.checked); kids.forEach(i=>i.checked = !on); if (on) act.delete(k); else act.add(k); }
   syncTargets(box);
 });
 
@@ -1813,9 +1870,11 @@ async function readXlsx(file){
     if (tags(c, 'f').length && !val) val = '(tự tính)';
     (grid[r] = grid[r] || [])[ci] = String(val).trim();
   });
+  grid.merges = [];
   tags(sh, 'mergeCell').forEach(m => {   // ô gộp: coi cả vùng là nhãn
     const [a, b] = (m.getAttribute('ref') || '').split(':'); if (!b) return;
     const r1 = +a.replace(/[A-Z]+/g,'') - 1, c1 = colIdx(a), r2 = +b.replace(/[A-Z]+/g,'') - 1, c2 = colIdx(b), v = (grid[r1]||[])[c1] || '';
+    grid.merges.push([r1, c1, r2, c2]);
     if (!v) return;
     for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) if (r !== r1 || c !== c1) (grid[r] = grid[r] || [])[c] = '〃';
   });
@@ -1836,19 +1895,53 @@ function parseCsv(text){
   return rows;
 }
 function gridToMau(grid, ten){
-  let rows = Array.from({length: grid.length}, (_, i) => grid[i] || []);
-  while (rows.length && !rows[0].some(Boolean)) rows.shift();             // bỏ dòng trống đầu
+  let rows = Array.from({length: grid.length}, (_, i) => grid[i] || []), sh = 0;
+  while (rows.length && !rows[0].some(Boolean)){ rows.shift(); sh++; }    // bỏ dòng trống đầu
   while (rows.length && !rows[rows.length-1].some(Boolean)) rows.pop();   // bỏ dòng trống cuối
   if (!rows.length) throw new Error('Tệp mẫu không có dữ liệu.');
+  const merges = (grid.merges || []).map(m => [m[0]-sh, m[1], m[2]-sh, m[3]]).filter(m => m[0] >= 0);
   let n = Math.max(...rows.map(r => r.length));
   while (n > 0 && !rows.some(r => r[n-1])) n--;
   const full = rows.map(r => Array.from({length: n}, (_, i) => String(r[i] ?? '').replace(/^〃$/, '')));
-  // ô gộp ở dòng tiêu đề được điền lại tên; ô gộp bên trong giữ dấu 〃 để không thành ô nhập
   rows.forEach((r, ri) => r.forEach((v, ci) => { if (v === '〃') full[ri][ci] = ri === 0 ? (full[0][ci-1] || '') : '〃'; }));
-  const cols = full[0].map((c, i) => c || ('Cột ' + (i + 1)));
-  return {cols, rows: full.slice(1), free: full.length === 1, ten: ten || ''};
+  const vm = merges.filter(m => m[0] <= 3 && m[2] > m[0]);                // có ô gộp theo chiều dọc ở đầu bảng → tiêu đề nhiều tầng
+  let H = 1, paths = null, keep = Array.from({length: n}, (_, i) => i);
+  if (vm.length){
+    H = Math.min(6, Math.max(...merges.filter(m => m[0] <= 3).map(m => m[2])) + 1);
+    const cover = (r, c) => merges.find(m => m[0] <= r && r <= m[2] && m[1] <= c && c <= m[3]);
+    paths = Array.from({length: n}, (_, c) => { const p = []; let last = null;
+      for (let r = 0; r < H; r++){ const m = cover(r, c), key = m ? m.join(',') : r + ':' + c;
+        const t = String(m ? (rows[m[0]][m[1]] || '') : (rows[r][c] || '')).replace(/^〃$/, '').trim();
+        if (t && key !== last && p[p.length-1] !== t) p.push(t); last = key; }
+      return p; });
+  } else {
+    // tiêu đề 2 tầng không gộp ô: dòng dưới chỉ có vài nhãn ngắn nằm dưới nhóm cột chung tên (vd. “miễn sinh hoạt” → Nam | Nữ)
+    while (H < Math.min(3, full.length)){
+      const r = full[H], filled = r.map((x, i) => [x, i]).filter(([x]) => x && x !== '〃');
+      const grp = i => (full[0][i] && ((i > 0 && full[0][i-1] === full[0][i]) || (i < n-1 && full[0][i+1] === full[0][i])));
+      const ok = filled.length && filled.length < n && filled.every(([x]) => x.length <= 24 && !/^[\d.,\s%]+$/.test(x)) && filled.some(([, i]) => grp(i));
+      if (!ok) break; H++;
+    }
+    if (H > 1) paths = Array.from({length: n}, (_, c) => { const v = []; for (let r = 0; r < H; r++){ const x = full[r][c]; if (x && x !== '〃' && !v.includes(x)) v.push(x); } return v; });
+  }
+  if (paths) keep = keep.filter(c => paths[c].length || full.slice(H).some(r => r[c]));       // bỏ cột không có tên
+  const P = paths ? keep.map(c => paths[c].length ? paths[c] : ['Cột ' + (c + 1)]) : null;
+  if (P){ const deep = P.filter(p => p.length > 1); if (deep.length >= 3 && deep.every(p => p[0] === deep[0][0])){ if (!ten) ten = deep[0][0]; deep.forEach(p => p.shift()); } }   // bỏ tầng chung (tiêu đề bảng)
+  const cols = P ? P.map(p => p[p.length-1]) : full[0].map((c, i) => c || ('Cột ' + (i + 1)));
+  let body = full.slice(H).map(r => keep.map(c => r[c]));
+  if (H > 1 && !body.length) body = [keep.map(() => '')];                                  // bảng tổng hợp: chi bộ nhập 1 dòng
+  const mau = {cols, rows: body, free: H === 1 && full.length === 1, ten: ten || ''};
+  if (P){ mau.paths = P; mau.hdr = H; mau.src = keep; mau.one = body.length === 1 && body[0].every(x => x === ''); }
+  return mau;
 }
 /* Tự biên tập tệp mẫu (biểu mẫu có tiêu đề, ô gộp…) thành phiếu nhập theo từng mục */
+/* Biểu mẫu thống kê: tiêu đề nhiều tầng (ô gộp) và chưa có dòng nội dung → chi bộ nhập 1 phiếu theo nhóm */
+function hasDeepHead(grid){
+  const mg = (grid.merges || []).filter(m => m[0] <= 3 && m[2] > m[0]); if (!mg.length) return false;
+  const sh = grid.findIndex(r => r && r.some(c => c)); const top = Math.max(...(grid.merges || []).filter(m => m[0] <= 3).map(m => m[2])) + 1;
+  return !grid.slice(Math.max(top, 0)).some(r => r && r.some(c => String(c || '').trim()));
+}
+const toMau = (grid, ten) => hasDeepHead(grid) ? gridToMau(grid, ten) : (analyzeForm(grid, ten) || gridToMau(grid, ten));
 function analyzeForm(grid, ten){
   const R = Array.from({length: grid.length}, (_, i) => Array.from(grid[i] || [], c => { c = String(c == null ? '' : c).trim(); return c === '〃' ? '' : c; }));
   let n = Math.max(0, ...R.map(r => r.length)); while (n > 0 && !R.some(r => r[n-1])) n--;
@@ -2147,7 +2240,7 @@ $('mauUp').addEventListener('change', async e => {
   try{
     const grid = /\.csv$/i.test(f.name) ? parseCsv((await f.text()).replace(/^﻿/, '')) : await readXlsx(f);
     const ten0 = f.name.replace(/\.[^.]+$/, '');
-    MAU = analyzeForm(grid, ten0) || gridToMau(grid, ten0);
+    MAU = toMau(grid, ten0);
     if (!MAU.form && (MAU.cols.length > 30 || MAU.rows.length > 200)) throw new Error('Mẫu quá lớn (tối đa 30 cột, 200 dòng). Hãy rút gọn mẫu.');
     $('mauName').textContent = f.name; drawMau();
     MAUFILE = null;
@@ -2374,7 +2467,7 @@ $('fTk').addEventListener('submit', async e => {
 
 /* làm mới khi quay lại ứng dụng và mỗi 2 phút */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && TOKEN && D) load(true); });
-setInterval(() => { if (!document.hidden && TOKEN && D) load(true); }, 120000);
+setInterval(() => { if (!document.hidden && TOKEN && D) load(true); }, 60000);
 
 /* khởi động */
 paintLogo();
