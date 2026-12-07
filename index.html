@@ -19,6 +19,8 @@
 
 
 
+
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
@@ -482,7 +484,7 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
     <div class="meta" id="shInfo"></div>
     <div class="chips" id="shStats"></div>
     <div id="shList"></div>
-    <details class="admin" data-cq id="shImp">
+    <details class="admin" data-bxd id="shImp">
       <summary>⇪ Nhập kết quả tháng từ file Excel (Sổ tay đảng viên điện tử)</summary>
       <div class="grid">
         <div class="full meta">Tải file kết quả đánh giá sinh hoạt chi bộ của tháng từ Sổ tay đảng viên điện tử (.xlsx hoặc .csv). Hệ thống tự nhận cột tên chi bộ, cột xếp loại và khớp với danh sách chi bộ. Chi bộ không có trong file hoặc không có mức đánh giá được ghi <b>Không xếp loại (không có dữ liệu)</b>. Nhập lại cùng tháng sẽ thay thế dữ liệu cũ của tháng đó.</div>
@@ -497,6 +499,35 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
           <div class="row" style="margin:8px 0"><b id="shSum"></b></div>
           <div class="tbl" style="max-height:420px;overflow:auto"><table><thead><tr><th class="num">#</th><th>Tên trong file</th><th>Xếp loại trong file</th><th>Khớp với chi bộ</th></tr></thead><tbody id="shBody"></tbody></table></div>
           <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="shGo">Lưu kết quả tháng</button><button class="btn" type="button" id="shCancel">Hủy</button></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 7b. PHÁT TRIỂN ĐẢNG VIÊN -->
+  <section data-view="phattrien" hidden>
+    <div class="toolbar"><h2>Phát triển đảng viên</h2><select id="ptNam" style="width:auto" aria-label="Năm"></select><select id="ptNhom" style="width:auto" aria-label="Nhóm chi bộ"></select><button class="btn" id="ptExport">⬇ Xuất Excel</button></div>
+    <div class="meta" id="ptInfo"></div>
+    <div id="ptList"></div>
+    <details class="admin" data-bxd id="ptImp">
+      <summary>⇪ Nhập chỉ tiêu và kết quả từ file Excel</summary>
+      <div class="grid">
+        <div class="full meta">Tải file có các cột: tên chi bộ, chỉ tiêu tạo nguồn, chỉ tiêu phát triển đảng, kết quả tạo nguồn, kết quả phát triển đảng (.xlsx hoặc .csv). Hệ thống tự nhận cột và khớp tên chi bộ; có thể chọn lại cột nếu nhận sai. Nhập lại cùng năm sẽ thay thế dữ liệu cũ của năm đó. Chỉ nhập số liệu tổng hợp, không nhập họ tên người.</div>
+        <div class="full"><button class="btn" type="button" id="ptTpl">⬇ Tải file mẫu (có sẵn danh sách chi bộ)</button></div>
+        <label class="f">Năm của dữ liệu *<input type="number" id="ptImpNam" min="2020" max="2099" step="1"></label>
+        <div class="f"><span>File dữ liệu</span><div class="row"><label class="btn">📊 Chọn file<input type="file" id="ptFile" accept=".xlsx,.csv"></label><span class="meta" id="ptFileName">Chưa chọn file</span></div></div>
+        <div class="full" id="ptPrev" hidden>
+          <div class="grid">
+            <label class="f">Cột tên chi bộ<select id="ptC0"></select></label>
+            <label class="f">Chỉ tiêu tạo nguồn<select id="ptC1"></select></label>
+            <label class="f">Chỉ tiêu phát triển đảng<select id="ptC2"></select></label>
+            <label class="f">Kết quả tạo nguồn<select id="ptC3"></select></label>
+            <label class="f">Kết quả phát triển đảng<select id="ptC4"></select></label>
+            <label class="f">Cột ghi chú (nếu có)<select id="ptC5"></select></label>
+          </div>
+          <div class="row" style="margin:8px 0"><b id="ptSum"></b></div>
+          <div class="tbl" style="max-height:420px;overflow:auto"><table><thead><tr><th class="num">#</th><th>Tên trong file</th><th class="num">CT tạo nguồn</th><th class="num">CT phát triển</th><th class="num">KQ tạo nguồn</th><th class="num">KQ phát triển</th><th>Khớp với chi bộ</th></tr></thead><tbody id="ptBody"></tbody></table></div>
+          <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="ptGo">Lưu dữ liệu năm</button><button class="btn" type="button" id="ptCancel">Hủy</button></div>
         </div>
       </div>
     </details>
@@ -665,6 +696,18 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
   <div class="dlg-actions"><button class="btn" value="cancel" formnovalidate>Đóng</button><button class="btn primary" value="save">Gửi phản hồi</button></div>
 </form></dialog>
 
+<dialog id="dlgPt"><form id="fPt" method="dialog">
+  <h3>Sửa số liệu phát triển đảng viên</h3><div class="meta" id="ptWho"></div>
+  <div class="grid">
+    <label class="f">Chỉ tiêu tạo nguồn<input id="ptE1" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label class="f">Chỉ tiêu phát triển đảng<input id="ptE2" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label class="f">Kết quả tạo nguồn<input id="ptE3" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label class="f">Kết quả phát triển đảng<input id="ptE4" type="number" min="0" step="1" inputmode="numeric"></label>
+  </div>
+  <label class="f">Ghi chú<input id="ptE5" maxlength="300"></label>
+  <div class="dlg-actions"><button class="btn" value="cancel" formnovalidate>Đóng</button><button class="btn primary" value="save" id="ptEsave">Lưu</button></div>
+</form></dialog>
+
 <dialog id="dlgPw"><form id="fPw" method="dialog">
   <h3>Đổi mật khẩu</h3>
   <div class="meta" id="pwHint">Mật khẩu tối thiểu 8 ký tự, có cả chữ và số.</div>
@@ -803,6 +846,7 @@ async function load(quiet, force){
 /* ---------- tiện ích dữ liệu ---------- */
 const isAdmin = () => D && D.me.vaiTro === 'admin';
 const isCq = () => D && D.me.vaiTro === 'coquan';
+const isBxd = () => { if (!isCq()) return false; const c = D.coquan.find(c=>c.id===D.me.coquan); return !!c && /Ban\s*XD[ĐD]|xây dựng Đảng/i.test(((c.tenNgan||'')+' '+(c.ten||'')).normalize('NFC')); };   // chỉ Ban Xây dựng Đảng nhập kết quả sinh hoạt và phát triển đảng viên
 const isOv = () => isCq() || isAdmin();   // xem nội dung toàn cục: cơ quan (của mình) hoặc quản trị (tất cả)
 const myCb = () => D && D.me.vaiTro === 'chibo' ? D.me.chibo : '';
 const byOrder = (a,b) => (a.thuTu-b.thuTu) || String(a.ten).localeCompare(String(b.ten),'vi');
@@ -917,13 +961,13 @@ function syncNen(v){
 }
 
 /* ---------- điều hướng ---------- */
-const VIEWS = {vanban:'Văn bản mới', nhiemvu:'Nhiệm vụ cần thực hiện', tuyentruyen:'Nội dung tuyên truyền', tailieu:'Tài liệu sinh hoạt chi bộ', nghiepvu:'Tài liệu nghiệp vụ', sinhhoat:'Kết quả sinh hoạt chi bộ', gopy:'Góp ý', tonghop:'Tổng hợp & chấm điểm', quantri:'Quản trị hệ thống'};
+const VIEWS = {vanban:'Văn bản mới', nhiemvu:'Nhiệm vụ cần thực hiện', tuyentruyen:'Nội dung tuyên truyền', tailieu:'Tài liệu sinh hoạt chi bộ', nghiepvu:'Tài liệu nghiệp vụ', sinhhoat:'Kết quả sinh hoạt chi bộ', phattrien:'Phát triển đảng viên', gopy:'Góp ý', tonghop:'Tổng hợp & chấm điểm', quantri:'Quản trị hệ thống'};
 function go(v, push){
   if (!D) return;
   if (v !== 'home' && !VIEWS[v]) v = 'home';
   view = v; document.body.classList.remove('nav-open'); $('sideBk').hidden = true;
   if (v !== 'home') NEWSET[v] = newItems(v);
-  if ((isOv() || v === 'sinhhoat') && v !== 'home') store.set('seen.'+D.me.tenDangNhap+'.'+v, D.now);
+  if ((isOv() || v === 'sinhhoat' || v === 'phattrien') && v !== 'home') store.set('seen.'+D.me.tenDangNhap+'.'+v, D.now);
   if (myCb() && v === 'gopy'){ const refs = NEWSET.gopy || []; if (refs.length) markSeen('gopy', refs); }
   if (push !== false) try{ history.pushState({v}, '', ''); }catch(e){}
   render(); window.scrollTo(0,0);
@@ -941,6 +985,7 @@ function newItems(v){
     if (v === 'tailieu') return D.tailieu.filter(x=>!seen('tailieu',x.id)).map(x=>x.id);
     if (v === 'nghiepvu') return D.nghiepvu.filter(x=>!seen('nghiepvu',x.id)).map(x=>x.id);
     if (v === 'sinhhoat'){ const last = store.get('seen.'+D.me.tenDangNhap+'.sinhhoat') || ''; return shMonths().filter(m=>m.nhapLuc > last).map(m=>m.thang); }
+    if (v === 'phattrien'){ const last = store.get('seen.'+D.me.tenDangNhap+'.phattrien') || ''; return ptNams().filter(m=>m.nhapLuc > last).map(m=>m.nam); }
     if (v === 'gopy') return D.gopy.filter(x=>x.phanHoi && !seen('gopy',x.id)).map(x=>x.id);
     return [];
   }
@@ -953,7 +998,7 @@ function newItems(v){
   return [];
 }
 
-const totalNew = () => ['vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','gopy'].reduce((n, v) => n + newItems(v).length, 0);
+const totalNew = () => ['vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','phattrien','gopy'].reduce((n, v) => n + newItems(v).length, 0);
 
 /* ---------- vẽ giao diện ---------- */
 function render(){
@@ -969,10 +1014,11 @@ function render(){
   $$('.robar').forEach(el => el.remove());
   if (admin && view !== 'home' && view !== 'quantri'){ const p = document.querySelector('[data-view="'+view+'"]'), bar = document.createElement('div'); bar.className = 'robar'; bar.textContent = '👁 Chế độ quản trị: xem toàn bộ nội dung của các cơ quan tham mưu (chỉ xem; gửi, giao, xóa, phản hồi do tài khoản cơ quan thực hiện).'; p.insertBefore(bar, p.children[1] || null); }
   $$('[data-cq]').forEach(el => el.hidden = !cq);
+  $$('[data-bxd]').forEach(el => el.hidden = !isBxd());
   $$('[data-cbonly]').forEach(el => el.hidden = !cb);
   $$('[data-view]').forEach(p => p.hidden = p.dataset.view !== view);
   renderNav(); renderInputs();
-  ({home:renderHome, vanban:renderVb, nhiemvu:renderNv, tuyentruyen:renderTt, tailieu:renderTl, nghiepvu:renderNq, sinhhoat:renderSh, gopy:renderGy, tonghop:renderTh, quantri:renderQt})[view]();
+  ({home:renderHome, vanban:renderVb, nhiemvu:renderNv, tuyentruyen:renderTt, tailieu:renderTl, nghiepvu:renderNq, sinhhoat:renderSh, phattrien:renderPt, gopy:renderGy, tonghop:renderTh, quantri:renderQt})[view]();
 }
 
 const ICONS = {
@@ -981,6 +1027,7 @@ const ICONS = {
   nhiemvu:'<path d="M9 11l2 2 4-4 M4 5h16v15H4z M8 2v4 M16 2v4"/>',
   tuyentruyen:'<path d="M3 11v3l11 5V6L3 11z M14 8a4 4 0 010 8 M6 15v4h3"/>',
   tailieu:'<path d="M4 5a2 2 0 012-2h5v18H6a2 2 0 01-2-2z M11 3h7a2 2 0 012 2v14a2 2 0 01-2 2h-7"/>',
+  phattrien:'<path d="M9 11a4 4 0 100-8 4 4 0 000 8z M2 21v-1a6 6 0 0112 0v1 M19 8v6 M16 11h6"/>',
   sinhhoat:'<path d="M9 11l3 3 8-8 M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>',
   nghiepvu:'<path d="M12 3v18 M5 7h14 M7 7l-3 7a3 3 0 006 0z M17 7l-3 7a3 3 0 006 0z M8 21h8"/>',
   gopy:'<path d="M4 5h16v11H9l-5 4z M8 9h8 M8 12h5"/>',
@@ -996,7 +1043,7 @@ function tickClock(){
 setInterval(tickClock, 20000);
 function renderNav(){
   const ov = isOv(), cb = myCb();
-  const items = ['home','vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','gopy'].concat(ov ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
+  const items = ['home','vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','phattrien','gopy'].concat(ov ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
   $('side').innerHTML = '<div class="side-h">Chức năng</div>' + items.map(v => {
     let bd = '';
     const nn = v === 'home' ? 0 : newItems(v).length;
@@ -1034,7 +1081,7 @@ function dashHtml(){
       cards.push('<div class="dcard"><h3>Xếp loại sinh hoạt chi bộ · tháng '+thangVN(mSH.thang)+'</h3><div class="dist">'+keys.map(k=>'<div class="r'+(k===NOXL?' noxl':'')+'"><span>'+esc(k)+'</span><div class="tr"><i style="width:'+Math.round(cnt[k]/cbs.length*100)+'%"></i></div><b>'+cnt[k]+'</b></div>').join('')+'</div><div class="meta">Theo file kết quả từ Sổ tay đảng viên điện tử đã nhập ('+esc(mSH.nguon||'')+').</div></div>');
       if (cnt[NOXL]) sug.push(['Có '+cnt[NOXL]+' chi bộ chưa có xếp loại sinh hoạt tháng '+thangVN(mSH.thang)+'; nên rà soát lại file nhập hoặc đề nghị chi bộ cập nhật trên Sổ tay.', isCq()?'<button class="btn" data-go="sinhhoat">Mở</button>':'']);
     } else cards.push('<div class="dcard"><h3>Xếp loại sinh hoạt chi bộ</h3><div class="meta">Chưa có dữ liệu. Cơ quan nhập file Excel kết quả hằng tháng ở mục “Kết quả sinh hoạt chi bộ”.</div></div>');
-    if (isCq() && !shAll().some(r=>r.chibo==='*' && r.thang===prevMonth())) sug.push(['Chưa nhập kết quả sinh hoạt tháng '+thangVN(prevMonth())+'.', '<button class="btn" data-go="sinhhoat">Nhập</button>']);
+    if (isBxd() && !shAll().some(r=>r.chibo==='*' && r.thang===prevMonth())) sug.push(['Chưa nhập kết quả sinh hoạt tháng '+thangVN(prevMonth())+'.', '<button class="btn" data-go="sinhhoat">Nhập</button>']);
     const chua = D.nhiemvu.map(t=>({t, ch:targets(t).filter(c=>stOf(t.id,c)!=='xong'), tot:targets(t).length})).filter(x=>x.ch.length).sort((a,b)=>a.t.han.localeCompare(b.t.han));
     cards.push('<div class="dcard wide"><h3>Nhiệm vụ chưa hoàn thành, cần nhắc nhở</h3>'+(chua.length ? '<table class="dtbl"><thead><tr><th>Nhiệm vụ</th><th>Hạn</th><th>Chưa làm</th><th></th></tr></thead><tbody>'+chua.slice(0,10).map(x=>{ const lateN = x.ch.filter(c=>isLate(x.t,c)).length;
       return '<tr><td>'+esc(x.t.tieuDe)+(isAdmin()?'<div class="meta">'+esc(cqName(x.t.coquan))+'</div>':'')+'</td><td style="white-space:nowrap">'+dueTag(x.t.han,false)+'</td><td>'+x.ch.length+'/'+x.tot+(lateN?' <span class="hot">('+lateN+' quá hạn)</span>':'')+'</td><td style="white-space:nowrap"><button class="btn" data-open-kq="'+esc(x.t.id)+'">Chi tiết</button> <button class="btn ghost" data-copychua="'+esc(x.t.id)+'">Sao chép DS nhắc</button></td></tr>'; }).join('')+'</tbody></table>'+(chua.length>10?'<div class="meta">Còn '+(chua.length-10)+' nhiệm vụ khác trong mục Nhiệm vụ.</div>':'') : '<div class="meta">Tất cả chi bộ đã hoàn thành các nhiệm vụ được giao.</div>')+'</div>');
@@ -1074,7 +1121,7 @@ function renderHome(){
   $('dash').innerHTML = dashHtml(); if (cq) rem = [];
   $('remind').innerHTML = rem.length ? '<div class="remind"><h3>🔔 Nhắc việc ('+rem.length+')</h3>'+rem.slice(0,8).join('')+'</div>' : '';
   // thẻ
-  const tiles = ['vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','gopy'].concat(cq ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
+  const tiles = ['vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','phattrien','gopy'].concat(cq ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
   $('tiles').innerHTML = tiles.map(v => {
     const nNew = newItems(v).length;
     let sub = '', hot = false;
@@ -1085,6 +1132,7 @@ function renderHome(){
       if (v==='tailieu'){ sub = nNew ? nNew+' tài liệu chưa xem' : D.tailieu.length+' tài liệu'; }
       if (v==='nghiepvu'){ sub = nNew ? nNew+' tài liệu mới' : 'Quy trình, quy định, hướng dẫn'; }
       if (v==='sinhhoat'){ const m = shMonths()[0]; sub = m ? 'Tháng '+thangVN(m.thang)+': '+shXL(m.thang, cb) : 'Chưa có dữ liệu'; }
+      if (v==='phattrien'){ const y = ptNams()[0], r = y && ptRow(y.nam, cb); sub = y ? (r && (r.ctPhatTrien!==''||r.ctTaoNguon!=='') ? 'Năm '+y.nam+': phát triển đảng '+ptTxt(r.kqPhatTrien)+'/'+ptTxt(r.ctPhatTrien) : 'Năm '+y.nam+': chưa có chỉ tiêu') : 'Chưa có dữ liệu'; }
       if (v==='gopy'){ sub = nNew ? nNew+' phản hồi mới' : 'Gửi góp ý, kiến nghị'; }
     } else {
       if (v==='quantri') sub = D.chibo.length+' chi bộ · '+(D.taikhoan||[]).length+' tài khoản';
@@ -1094,10 +1142,11 @@ function renderHome(){
       if (v==='tailieu') sub = D.tailieu.length+' tài liệu';
       if (v==='nghiepvu') sub = D.nghiepvu.length+' quy trình, quy định, hướng dẫn';
       if (v==='sinhhoat'){ const m = shMonths()[0]; sub = m ? 'Đã có dữ liệu đến tháng '+thangVN(m.thang) : 'Chưa nhập dữ liệu'; }
+      if (v==='phattrien'){ const y = ptNams()[0]; sub = y ? 'Đã có dữ liệu năm '+y.nam : 'Chưa nhập dữ liệu'; }
       if (v==='gopy'){ const n = D.gopy.filter(g=>!g.phanHoi).length; sub = n ? n+' chưa phản hồi' : D.gopy.length+' góp ý'; }
       if (v==='tonghop'){ const s = chibos().map(c=>tinhDiem(thisMonth(),c.id,D.me.coquan).diem).filter(x=>x!==null); sub = s.length ? 'Điểm TB tháng: '+(Math.round(s.reduce((a,b)=>a+b,0)/s.length*10)/10) : 'Chấm điểm hằng tháng'; }
     }
-    return '<button class="tile'+(v==='tuyentruyen'||v==='tonghop'||v==='nghiepvu'||v==='sinhhoat'?' blue':v==='quantri'?' gray':'')+'" data-go="'+v+'">'+(nNew?'<span class="new">NEW</span>':'')+
+    return '<button class="tile'+(v==='tuyentruyen'||v==='tonghop'||v==='nghiepvu'||v==='sinhhoat'||v==='phattrien'?' blue':v==='quantri'?' gray':'')+'" data-go="'+v+'">'+(nNew?'<span class="new">NEW</span>':'')+
       '<span class="ic"><svg viewBox="0 0 24 24">'+ICONS[v]+'</svg></span><b>'+esc(VIEWS[v])+'</b><small'+(hot?' class="hot"':'')+'>'+esc(sub)+'</small></button>';
   }).join('');
 }
@@ -1513,7 +1562,7 @@ function renderSh(){
     if (!$('shNhom').options.length) $('shNhom').innerHTML = '<option value="">Tất cả nhóm</option>' + NHOM.map(n=>'<option value="'+n[0]+'">'+n[1]+'</option>').join('');
     if (!$('shImpThang').value){ const d = new Date(TODAY); d.setDate(1); d.setMonth(d.getMonth()-1); $('shImpThang').value = d.toISOString().slice(0,7); }
   }
-  if (!months.length){ $('shInfo').textContent = ''; $('shStats').innerHTML = ''; $('shList').innerHTML = '<div class="list"><div class="empty"><b>Chưa có kết quả sinh hoạt chi bộ</b>'+(isCq()?'Nhập file kết quả tháng bằng mục bên dưới.':'Kết quả sẽ hiện khi cơ quan tham mưu cập nhật hằng tháng.')+'</div></div>'; return; }
+  if (!months.length){ $('shInfo').textContent = ''; $('shStats').innerHTML = ''; $('shList').innerHTML = '<div class="list"><div class="empty"><b>Chưa có kết quả sinh hoạt chi bộ</b>'+(isBxd()?'Nhập file kết quả tháng bằng mục bên dưới.':'Kết quả sẽ hiện khi Ban Xây dựng Đảng cập nhật hằng tháng.')+'</div></div>'; return; }
   if (cb){
     $('shInfo').textContent = 'Kết quả đánh giá sinh hoạt chi bộ hằng tháng trên Sổ tay đảng viên điện tử, do cơ quan tham mưu cập nhật.';
     $('shStats').innerHTML = '';
@@ -1523,7 +1572,7 @@ function renderSh(){
   }
   const th = sel.value || months[0].thang, m = months.find(x=>x.thang===th), nh = $('shNhom').value;
   const cbs = chibos().filter(c=>!nh || c.nhom===nh);
-  $('shInfo').innerHTML = 'Tháng <b>'+thangVN(th)+'</b> · nguồn: '+esc(m.nguon||'file Excel')+' · cập nhật '+esc(fmtTime(m.nhapLuc)) + (isCq() ? ' · <button class="btn ghost danger" type="button" id="shDel">Xóa dữ liệu tháng này</button>' : '');
+  $('shInfo').innerHTML = 'Tháng <b>'+thangVN(th)+'</b> · nguồn: '+esc(m.nguon||'file Excel')+' · cập nhật '+esc(fmtTime(m.nhapLuc)) + (isBxd() ? ' · <button class="btn ghost danger" type="button" id="shDel">Xóa dữ liệu tháng này</button>' : '');
   const cnt = {}; cbs.forEach(c=>{ const x = shXL(th, c.id); cnt[x] = (cnt[x]||0)+1; });
   $('shStats').innerHTML = Object.keys(cnt).sort((a,b)=>(a===NOXL)-(b===NOXL)||cnt[b]-cnt[a]).map(k=>'<span class="chip" style="cursor:default">'+esc(k)+': <b>'+cnt[k]+'</b></span>').join('');
   $('shList').innerHTML = '<div class="tbl"><table><thead><tr><th class="num">#</th><th>Chi bộ</th><th>Nhóm</th><th>Xếp loại</th><th>Ghi chú</th></tr></thead><tbody>' +
@@ -1602,6 +1651,138 @@ $('shExport').addEventListener('click', () => {
   const nh = $('shNhom').value, rows = [['KẾT QUẢ SINH HOẠT CHI BỘ THÁNG '+thangVN(th)+(nh?' – '+NHOM_TEN[nh]:'')], [], ['STT','Chi bộ','Nhóm','Xếp loại','Ghi chú']];
   chibos().filter(c=>!nh||c.nhom===nh).forEach((c,i)=>{ const r = shRow(th, c.id); rows.push([i+1, c.ten, NHOM_TEN[c.nhom]||'', shXL(th, c.id), r&&r.ghiChu||'']); });
   downloadBlob(xlsxBlob(rows, 'Sinh hoat '+th), 'ket-qua-sinh-hoat-chi-bo-'+th+'.xlsx');
+});
+
+/* 7b. Phát triển đảng viên */
+let PTI = null;
+const ptAll = () => D.phattrien || [];
+function ptNams(){ return ptAll().filter(r=>r.chibo==='*').sort((a,b)=>String(b.nam).localeCompare(String(a.nam))); }
+function ptRow(nam, cb){ return ptAll().find(r=>String(r.nam)===String(nam) && r.chibo===cb); }
+const ptTxt = v => v === '' || v == null ? '—' : String(v);
+const ptNum = v => v === '' || v == null ? null : +v;
+function ptPct(kq, ct){ kq = ptNum(kq); ct = ptNum(ct); return ct && ct > 0 && kq !== null ? Math.round(kq / ct * 1000) / 10 : null; }
+const ptPctHtml = p => p === null ? '<span class="meta">—</span>' : '<b'+(p >= 100 ? ' style="color:var(--green)"' : '')+'>'+p+'%</b>';
+const ptBar = p => '<div class="bar" style="max-width:none"><i style="width:'+Math.min(100, p || 0)+'%"></i></div>';
+function renderPt(){
+  const cb = myCb(), ov = isOv(), nams = ptNams(), sel = $('ptNam');
+  $('ptNhom').hidden = $('ptExport').hidden = !ov;
+  sel.hidden = !nams.length;
+  const cur = sel.value; sel.innerHTML = nams.map(m=>'<option value="'+m.nam+'">Năm '+m.nam+'</option>').join('');
+  if (cur && nams.some(m=>String(m.nam)===cur)) sel.value = cur;
+  if (ov){
+    if (!$('ptNhom').options.length) $('ptNhom').innerHTML = '<option value="">Tất cả nhóm</option>' + NHOM.map(n=>'<option value="'+n[0]+'">'+n[1]+'</option>').join('');
+    if (!$('ptImpNam').value) $('ptImpNam').value = TODAY.slice(0,4);
+  }
+  if (!nams.length){ $('ptInfo').textContent = ''; $('ptList').innerHTML = '<div class="list"><div class="empty"><b>Chưa có dữ liệu phát triển đảng viên</b>'+(isBxd()?'Nhập file chỉ tiêu và kết quả bằng mục bên dưới.':'Dữ liệu sẽ hiện khi Ban Xây dựng Đảng cập nhật.')+'</div></div>'; return; }
+  const nam = sel.value || nams[0].nam, m = nams.find(x=>String(x.nam)===String(nam));
+  if (cb){
+    const r = ptRow(nam, cb);
+    $('ptInfo').textContent = 'Chỉ tiêu và kết quả phát triển đảng viên của chi bộ năm '+nam+', do Ban Xây dựng Đảng cập nhật (cập nhật '+fmtTime(m.nhapLuc)+').';
+    if (!r){ $('ptList').innerHTML = '<div class="list"><div class="empty"><b>Chưa có chỉ tiêu của chi bộ trong năm '+esc(nam)+'</b>Liên hệ cơ quan cấp trên nếu cần bổ sung.</div></div>'; return; }
+    const rowH = (ten, ct, kq) => { const p = ptPct(kq, ct); return '<tr><td><b>'+ten+'</b></td><td class="num">'+ptTxt(ct)+'</td><td class="num">'+ptTxt(kq)+'</td><td style="min-width:140px">'+ptPctHtml(p)+ptBar(p)+'</td></tr>'; };
+    $('ptList').innerHTML = '<div class="tbl"><table><thead><tr><th>Nội dung</th><th class="num">Chỉ tiêu</th><th class="num">Kết quả</th><th>Tỷ lệ hoàn thành</th></tr></thead><tbody>'+rowH('Tạo nguồn', r.ctTaoNguon, r.kqTaoNguon)+rowH('Phát triển đảng', r.ctPhatTrien, r.kqPhatTrien)+'</tbody></table></div>'+(r.ghiChu?'<div class="meta" style="margin-top:8px">Ghi chú: '+esc(r.ghiChu)+'</div>':'');
+    return;
+  }
+  const nh = $('ptNhom').value, cbs = chibos().filter(c=>!nh || c.nhom===nh), T = {a:0,b:0,c:0,d:0,ka:0,kb:0};
+  $('ptInfo').innerHTML = 'Năm <b>'+esc(nam)+'</b> · nguồn: '+esc(m.nguon||'file Excel')+' · cập nhật '+esc(fmtTime(m.nhapLuc)) + (isBxd() ? ' · <button class="btn ghost danger" type="button" id="ptDel">Xóa dữ liệu năm này</button>' : '');
+  const body = cbs.map((c,i)=>{
+    const r = ptRow(nam, c.id) || {}; 
+    [['ctTaoNguon','a'],['kqTaoNguon','b'],['ctPhatTrien','c'],['kqPhatTrien','d']].forEach(([k,t])=>{ if (ptNum(r[k]) !== null) T[t] += ptNum(r[k]); });
+    return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(c.ten)+'</td><td>'+esc(NHOM_TEN[c.nhom]||'')+'</td><td class="num">'+ptTxt(r.ctTaoNguon)+'</td><td class="num">'+ptTxt(r.kqTaoNguon)+'</td><td class="num">'+ptPctHtml(ptPct(r.kqTaoNguon,r.ctTaoNguon))+'</td><td class="num">'+ptTxt(r.ctPhatTrien)+'</td><td class="num">'+ptTxt(r.kqPhatTrien)+'</td><td class="num">'+ptPctHtml(ptPct(r.kqPhatTrien,r.ctPhatTrien))+'</td>'+(isBxd()?'<td><button class="btn" data-ptedit="'+esc(c.id)+'">Sửa</button></td>':'')+'</tr>';
+  }).join('');
+  const tot = '<tr style="background:var(--gray-soft)"><td></td><td colspan="2"><b>Tổng cộng</b></td><td class="num"><b>'+T.a+'</b></td><td class="num"><b>'+T.b+'</b></td><td class="num">'+ptPctHtml(ptPct(T.b,T.a))+'</td><td class="num"><b>'+T.c+'</b></td><td class="num"><b>'+T.d+'</b></td><td class="num">'+ptPctHtml(ptPct(T.d,T.c))+'</td>'+(isBxd()?'<td></td>':'')+'</tr>';
+  $('ptList').innerHTML = '<div class="tbl"><table><thead><tr><th class="num">#</th><th>Chi bộ</th><th>Nhóm</th><th class="num">CT tạo nguồn</th><th class="num">KQ tạo nguồn</th><th class="num">Tỷ lệ</th><th class="num">CT phát triển</th><th class="num">KQ phát triển</th><th class="num">Tỷ lệ</th>'+(isBxd()?'<th></th>':'')+'</tr></thead><tbody>'+body+tot+'</tbody></table></div>';
+  if ($('ptDel')) $('ptDel').onclick = async ev => { if (confirm('Xóa toàn bộ dữ liệu phát triển đảng viên năm '+nam+'?')) await act('xoaPhatTrien', {nam}, 'Đã xóa dữ liệu năm '+nam, ev.target); };
+}
+function ptDoc(grid){
+  grid = Array.from(grid, r => Array.from(r||[], c => { const t = nfc(c==null?'':c); return t === '〃' ? '' : t; }));   // ô gộp được đọc thành 〃
+  const reTen = /chi bộ|tổ chức (cơ sở )?đảng|đơn vị|tên/i, reSo = /chỉ tiêu|kết quả|tạo nguồn|phát triển|kết nạp/i;
+  let hi = grid.slice(0,20).findIndex(r=>r.some(c=>reTen.test(c)&&c.length<60) && r.filter(c=>reSo.test(c)).length >= 1);
+  if (hi < 0) hi = 0;
+  // Tiêu đề có thể gồm 2 dòng (dòng trên gộp ô: Tạo nguồn / Phát triển đảng; dòng dưới: Chỉ tiêu / Kết quả)
+  const subRow = grid[hi+1] || [], isSub = subRow.filter(c=>/chỉ tiêu|kết quả|thực hiện|đạt/i.test(c)).length >= 2 && !/^\d+$/.test(subRow[0]||'x');
+  const w = Math.max(1, ...grid.map(r=>r.length)), top = grid[hi] || [], low = isSub ? subRow : [];
+  let carry = ''; const topF = Array.from({length:w}, (_,i)=>{ if (top[i]) carry = top[i]; return carry; });
+  const cols = Array.from({length:w}, (_,i)=> top[i] || low[i] || ('Cột '+(i+1)));
+  const lab = Array.from({length:w}, (_,i)=> isSub && low[i] ? ((top[i]||'') && top[i]!==low[i] ? top[i]+' '+low[i] : (topF[i]+' '+low[i]).trim()) : (top[i] || ('Cột '+(i+1))));
+  if (isSub) hi = hi + 1;
+  const pick = (re, used) => lab.findIndex((c,i)=>re.test(c) && !used.includes(i));
+  const used = []; const f = re => { const i = pick(re, used); if (i >= 0) used.push(i); return i; };
+  let cTen = lab.findIndex(c=>/tên chi bộ|chi bộ|tổ chức (cơ sở )?đảng|đơn vị/i.test(c) && !/chỉ tiêu|kết quả/i.test(c)); if (cTen < 0) cTen = lab.findIndex(c=>/tên/i.test(c)); if (cTen >= 0) used.push(cTen);
+  const ctTN = f(/chỉ tiêu.*tạo nguồn|tạo nguồn.*chỉ tiêu/i), ctPT = f(/chỉ tiêu.*(phát triển|kết nạp)|(phát triển|kết nạp).*chỉ tiêu/i);
+  const kqTN = f(/(kết quả|thực hiện|đạt).*tạo nguồn|tạo nguồn.*(kết quả|thực hiện|đạt)/i), kqPT = f(/(kết quả|thực hiện|đạt).*(phát triển|kết nạp)|(phát triển|kết nạp).*(kết quả|thực hiện|đạt)/i);
+  const gc = lab.findIndex(c=>/ghi chú|nhận xét/i.test(c));
+  let nam = ''; const mm = grid.slice(0,hi+1).map(r=>r.join(' ')).join(' ').match(/năm\s*(20\d{2})/i); if (mm) nam = mm[1];
+  return {grid, hi, cols: lab, idx:[Math.max(0,cTen), ctTN, ctPT, kqTN, kqPT, gc], nam};
+}
+function ptBuild(){
+  const f = PTI, c = [0,1,2,3,4,5].map(i=>+$('ptC'+i).value);
+  const rows = f.grid.slice(f.hi+1).filter(r=>{ const t = r[c[0]]||''; return t.length > 2 && isNaN(t) && !/^(tổng|cộng)/i.test(t); });
+  const prev = PTI.rows || [], v = (r,i) => i >= 0 ? (r[i]||'') : '';
+  PTI.rows = rows.map((r,i)=>({ tenGoc: r[c[0]]||'', ctTaoNguon: v(r,c[1]), ctPhatTrien: v(r,c[2]), kqTaoNguon: v(r,c[3]), kqPhatTrien: v(r,c[4]), ghiChu: v(r,c[5]),
+    chibo: (prev[i] && prev[i].tenGoc===(r[c[0]]||'') && prev[i].tay) ? prev[i].chibo : khopCb(r[c[0]]||''), tay: prev[i] && prev[i].tenGoc===(r[c[0]]||'') ? prev[i].tay : false }));
+  drawPt();
+}
+function drawPt(){
+  const rows = PTI.rows, used = {}; rows.forEach(r=>{ if (r.chibo) used[r.chibo] = (used[r.chibo]||0)+1; });
+  const khop = rows.filter(r=>r.chibo).length, all = chibos(), thieu = all.filter(c=>!used[c.id]).length, trung = Object.values(used).filter(n=>n>1).length;
+  $('ptSum').innerHTML = rows.length+' dòng trong file · <span style="color:var(--green)">khớp '+khop+'</span> · '+(rows.length-khop ? '<span style="color:var(--accent)">chưa khớp '+(rows.length-khop)+' (chọn chi bộ ở cột cuối hoặc để bỏ qua)</span> · ' : '')+(trung ? '<span style="color:var(--accent)">'+trung+' chi bộ bị khớp trùng</span> · ' : '')+thieu+' chi bộ không có trong file (hiện “—”)';
+  const opts = '<option value="">— Bỏ qua dòng này —</option>' + all.map(c=>'<option value="'+c.id+'">'+esc(c.ten)+'</option>').join('');
+  $('ptBody').innerHTML = rows.map((r,i)=>'<tr'+(r.chibo?'':' style="background:var(--amber-soft)"')+'><td class="num">'+(i+1)+'</td><td>'+esc(r.tenGoc)+'</td><td class="num">'+esc(r.ctTaoNguon)+'</td><td class="num">'+esc(r.ctPhatTrien)+'</td><td class="num">'+esc(r.kqTaoNguon)+'</td><td class="num">'+esc(r.kqPhatTrien)+'</td><td><select data-pti="'+i+'">'+opts.replace('value="'+r.chibo+'"','value="'+r.chibo+'" selected')+'</select>'+(r.chibo&&used[r.chibo]>1?' <b style="color:var(--accent)">trùng</b>':'')+'</td></tr>').join('');
+}
+const PT_RESET = () => { PTI = null; $('ptPrev').hidden = true; $('ptFileName').textContent = 'Chưa chọn file'; };
+$('ptNam').addEventListener('change', () => D && renderPt());
+$('ptNhom').addEventListener('change', () => D && renderPt());
+$('ptFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try{
+    const grid = /\.csv$/i.test(f.name) ? parseCsv((await f.text()).replace(/^﻿/, '')) : await readXlsx(f);
+    const d = ptDoc(grid); if (!d.cols.length || d.grid.length <= d.hi + 1) throw new Error('File không có dữ liệu.');
+    PTI = Object.assign(d, {tenTep: f.name, rows: []});
+    const o = '<option value="-1">(không có)</option>' + d.cols.map((c,i)=>'<option value="'+i+'">'+esc(c)+'</option>').join('');
+    for (let i = 0; i < 6; i++){ $('ptC'+i).innerHTML = o; $('ptC'+i).value = d.idx[i]; }
+    if (d.nam) $('ptImpNam').value = d.nam;
+    $('ptFileName').textContent = f.name; $('ptPrev').hidden = false; ptBuild();
+    const thieu = [1,2,3,4].filter(i=>d.idx[i] < 0).length; if (thieu) toast('Chưa nhận ra '+thieu+' cột số liệu – chọn lại ở các ô phía trên.');
+  }catch(err){ toast(err.message || 'Không đọc được file.'); }
+});
+[0,1,2,3,4,5].forEach(i => $('ptC'+i).addEventListener('change', () => PTI && ptBuild()));
+$('ptBody').addEventListener('change', e => { const s = e.target.closest('[data-pti]'); if (!s) return; const r = PTI.rows[+s.dataset.pti]; r.chibo = s.value; r.tay = true; drawPt(); });
+$('ptCancel').addEventListener('click', PT_RESET);
+$('ptGo').addEventListener('click', async e => {
+  const nam = String($('ptImpNam').value||'').trim(); if (!/^20\d{2}$/.test(nam)) return toast('Nhập năm của dữ liệu (ví dụ 2026).');
+  const used = {}; for (const r of PTI.rows) if (r.chibo){ if (used[r.chibo]) return toast('Chi bộ bị khớp trùng: '+cbName(r.chibo)+'. Sửa ở cột “Khớp với chi bộ”.'); used[r.chibo] = 1; }
+  const ds = PTI.rows.filter(r=>r.chibo).map(r=>({chibo:r.chibo, ctTaoNguon:r.ctTaoNguon, ctPhatTrien:r.ctPhatTrien, kqTaoNguon:r.kqTaoNguon, kqPhatTrien:r.kqPhatTrien, ghiChu:r.ghiChu, tenGoc:r.tenGoc}));
+  if (!ds.length) return toast('Chưa có dòng nào khớp với chi bộ.');
+  if (ptNams().some(m=>String(m.nam)===nam) && !confirm('Năm '+nam+' đã có dữ liệu. Thay thế bằng file này?')) return;
+  const r = await act('nhapPhatTrien', {nam, ds, tenTep: PTI.tenTep}, null, e.target);
+  if (r){ toast('Đã cập nhật phát triển đảng viên năm '+nam+' cho '+r.soChiBo+' chi bộ'); PT_RESET(); renderPt(); $('ptNam').value = nam; renderPt(); }
+});
+$('ptTpl').addEventListener('click', () => {
+  const rows = [['DỮ LIỆU PHÁT TRIỂN ĐẢNG VIÊN NĂM '+($('ptImpNam').value||TODAY.slice(0,4))], [], ['STT','Tên chi bộ','Chỉ tiêu tạo nguồn','Chỉ tiêu phát triển đảng','Kết quả tạo nguồn','Kết quả phát triển đảng','Ghi chú']];
+  chibos().forEach((c,i)=>rows.push([i+1, c.ten, '', '', '', '', '']));
+  downloadBlob(xlsxBlob(rows, 'Phat trien dang vien'), 'mau-phat-trien-dang-vien.xlsx');
+});
+$('ptExport').addEventListener('click', () => {
+  const nam = $('ptNam').value; if (!nam) return;
+  const nh = $('ptNhom').value, rows = [['PHÁT TRIỂN ĐẢNG VIÊN NĂM '+nam+(nh?' – '+NHOM_TEN[nh]:'')], [], ['STT','Chi bộ','Nhóm','Chỉ tiêu tạo nguồn','Kết quả tạo nguồn','Tỷ lệ tạo nguồn (%)','Chỉ tiêu phát triển đảng','Kết quả phát triển đảng','Tỷ lệ phát triển đảng (%)','Ghi chú']];
+  chibos().filter(c=>!nh||c.nhom===nh).forEach((c,i)=>{ const r = ptRow(nam, c.id) || {}; const a = ptPct(r.kqTaoNguon, r.ctTaoNguon), b = ptPct(r.kqPhatTrien, r.ctPhatTrien);
+    rows.push([i+1, c.ten, NHOM_TEN[c.nhom]||'', ptTxt(r.ctTaoNguon).replace('—',''), ptTxt(r.kqTaoNguon).replace('—',''), a===null?'':a, ptTxt(r.ctPhatTrien).replace('—',''), ptTxt(r.kqPhatTrien).replace('—',''), b===null?'':b, r.ghiChu||'']); });
+  downloadBlob(xlsxBlob(rows, 'Phat trien '+nam), 'phat-trien-dang-vien-'+nam+'.xlsx');
+});
+let PTE = null;
+$('ptList').addEventListener('click', e => {
+  const b = e.target.closest('[data-ptedit]'); if (!b) return;
+  const nam = $('ptNam').value, r = ptRow(nam, b.dataset.ptedit) || {}; PTE = {nam, chibo: b.dataset.ptedit};
+  $('ptWho').textContent = cbName(PTE.chibo)+' · năm '+nam;
+  ['ctTaoNguon','ctPhatTrien','kqTaoNguon','kqPhatTrien'].forEach((k,i)=>$('ptE'+(i+1)).value = r[k] ?? ''); $('ptE5').value = r.ghiChu || '';
+  $('dlgPt').showModal();
+});
+$('fPt').addEventListener('submit', async e => {
+  if (!e.submitter || e.submitter.value !== 'save' || !PTE) return;
+  const v = i => $('ptE'+i).value.trim();
+  const ok = await act('suaPhatTrien', {nam: PTE.nam, chibo: PTE.chibo, ctTaoNguon: v(1), ctPhatTrien: v(2), kqTaoNguon: v(3), kqPhatTrien: v(4), ghiChu: v(5)}, 'Đã lưu số liệu', null);
+  if (ok) renderPt();
 });
 
 /* 5. Góp ý */
