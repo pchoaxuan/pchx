@@ -22,6 +22,7 @@
 
 
 
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
@@ -179,7 +180,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg label{border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer;color:var(--fg)}
 .seg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
-.cpt table{width:100%;min-width:0}.cpt th,.cpt td{padding:8px 8px;font-size:13px}.cpt th:first-child,.cpt td:first-child{width:34px}.cpt select{width:100%;min-width:150px;font-size:13px;padding:6px 8px}
+.cpt table{width:100%;min-width:0}.cpt th,.cpt td{padding:7px 6px;font-size:13px}.cpt th{white-space:normal;line-height:1.25;vertical-align:bottom}.cpt td:nth-child(2){min-width:150px}.cpt th:first-child,.cpt td:first-child{width:34px}.cpt select{width:100%;min-width:150px;font-size:13px;padding:6px 8px}
 .tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -1749,10 +1750,10 @@ function renderPt(){
   const body = cbs.map((c,i)=>{
     const r = ptRow(nam, c.id) || {}; 
     [['ctTaoNguon','a'],['kqTaoNguon','b'],['ctPhatTrien','c'],['kqPhatTrien','d']].forEach(([k,t])=>{ if (ptNum(r[k]) !== null) T[t] += ptNum(r[k]); });
-    return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(c.ten)+'</td><td>'+esc(NHOM_TEN[c.nhom]||'')+'</td><td class="num">'+ptTxt(r.ctTaoNguon)+'</td><td class="num">'+ptTxt(r.kqTaoNguon)+'</td><td class="num">'+ptPctHtml(ptPct(r.kqTaoNguon,r.ctTaoNguon))+'</td><td class="num">'+ptTxt(r.ctPhatTrien)+'</td><td class="num">'+ptTxt(r.kqPhatTrien)+'</td><td class="num">'+ptPctHtml(ptPct(r.kqPhatTrien,r.ctPhatTrien))+'</td>'+(isBxd()?'<td><button class="btn" data-ptedit="'+esc(c.id)+'">Sửa</button></td>':'')+'</tr>';
+    return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(c.ten)+'</td><td class="num">'+ptTxt(r.ctTaoNguon)+'</td><td class="num">'+ptTxt(r.kqTaoNguon)+'</td><td class="num">'+ptPctHtml(ptPct(r.kqTaoNguon,r.ctTaoNguon))+'</td><td class="num">'+ptTxt(r.ctPhatTrien)+'</td><td class="num">'+ptTxt(r.kqPhatTrien)+'</td><td class="num">'+ptPctHtml(ptPct(r.kqPhatTrien,r.ctPhatTrien))+'</td>'+(isBxd()?'<td><button class="btn" data-ptedit="'+esc(c.id)+'">Sửa</button></td>':'')+'</tr>';
   }).join('');
-  const tot = '<tr style="background:var(--gray-soft)"><td></td><td colspan="2"><b>Tổng cộng</b></td><td class="num"><b>'+T.a+'</b></td><td class="num"><b>'+T.b+'</b></td><td class="num">'+ptPctHtml(ptPct(T.b,T.a))+'</td><td class="num"><b>'+T.c+'</b></td><td class="num"><b>'+T.d+'</b></td><td class="num">'+ptPctHtml(ptPct(T.d,T.c))+'</td>'+(isBxd()?'<td></td>':'')+'</tr>';
-  $('ptList').innerHTML = '<div class="tbl"><table><thead><tr><th class="num">#</th><th>Chi bộ</th><th>Nhóm</th><th class="num">CT tạo nguồn</th><th class="num">KQ tạo nguồn</th><th class="num">Tỷ lệ</th><th class="num">CT phát triển</th><th class="num">KQ phát triển</th><th class="num">Tỷ lệ</th>'+(isBxd()?'<th></th>':'')+'</tr></thead><tbody>'+body+tot+'</tbody></table></div>';
+  const tot = '<tr style="background:var(--gray-soft)"><td></td><td><b>Tổng cộng</b></td><td class="num"><b>'+T.a+'</b></td><td class="num"><b>'+T.b+'</b></td><td class="num">'+ptPctHtml(ptPct(T.b,T.a))+'</td><td class="num"><b>'+T.c+'</b></td><td class="num"><b>'+T.d+'</b></td><td class="num">'+ptPctHtml(ptPct(T.d,T.c))+'</td>'+(isBxd()?'<td></td>':'')+'</tr>';
+  $('ptList').innerHTML = '<div class="tbl cpt"><table><thead><tr><th class="num">#</th><th>Chi bộ</th><th class="num">Chỉ tiêu tạo nguồn</th><th class="num">Kết quả</th><th class="num">Tỷ lệ</th><th class="num">Chỉ tiêu phát triển</th><th class="num">Kết quả</th><th class="num">Tỷ lệ</th>'+(isBxd()?'<th></th>':'')+'</tr></thead><tbody>'+body+tot+'</tbody></table></div>';
   if ($('ptDel')) $('ptDel').onclick = async ev => { if (confirm('Xóa toàn bộ dữ liệu phát triển đảng viên năm '+nam+'?')) await act('xoaPhatTrien', {nam}, 'Đã xóa dữ liệu năm '+nam, ev.target); };
 }
 function ptDoc(grid){
@@ -1881,10 +1882,10 @@ function renderKt(){
   const body = cbs.map((c,i)=>{
     const r = ktRow(nam, c.id) || {}; 
     [['ctKiemTra','a'],['kqKiemTra','b'],['ctGiamSat','c'],['kqGiamSat','d']].forEach(([k,t])=>{ if (ktNum(r[k]) !== null) T[t] += ktNum(r[k]); });
-    return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(c.ten)+'</td><td>'+esc(NHOM_TEN[c.nhom]||'')+'</td><td class="num">'+ktTxt(r.ctKiemTra)+'</td><td class="num">'+ktTxt(r.kqKiemTra)+'</td><td class="num">'+ktPctHtml(ktPct(r.kqKiemTra,r.ctKiemTra))+'</td><td class="num">'+ktTxt(r.ctGiamSat)+'</td><td class="num">'+ktTxt(r.kqGiamSat)+'</td><td class="num">'+ktPctHtml(ktPct(r.kqGiamSat,r.ctGiamSat))+'</td>'+(isUbkt()?'<td><button class="btn" data-ktedit="'+esc(c.id)+'">Sửa</button></td>':'')+'</tr>';
+    return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(c.ten)+'</td><td class="num">'+ktTxt(r.ctKiemTra)+'</td><td class="num">'+ktTxt(r.kqKiemTra)+'</td><td class="num">'+ktPctHtml(ktPct(r.kqKiemTra,r.ctKiemTra))+'</td><td class="num">'+ktTxt(r.ctGiamSat)+'</td><td class="num">'+ktTxt(r.kqGiamSat)+'</td><td class="num">'+ktPctHtml(ktPct(r.kqGiamSat,r.ctGiamSat))+'</td>'+(isUbkt()?'<td><button class="btn" data-ktedit="'+esc(c.id)+'">Sửa</button></td>':'')+'</tr>';
   }).join('');
-  const tot = '<tr style="background:var(--gray-soft)"><td></td><td colspan="2"><b>Tổng cộng</b></td><td class="num"><b>'+T.a+'</b></td><td class="num"><b>'+T.b+'</b></td><td class="num">'+ktPctHtml(ktPct(T.b,T.a))+'</td><td class="num"><b>'+T.c+'</b></td><td class="num"><b>'+T.d+'</b></td><td class="num">'+ktPctHtml(ktPct(T.d,T.c))+'</td>'+(isUbkt()?'<td></td>':'')+'</tr>';
-  $('ktList').innerHTML = '<div class="tbl"><table><thead><tr><th class="num">#</th><th>Chi bộ</th><th>Nhóm</th><th class="num">CT kiểm tra</th><th class="num">KQ kiểm tra</th><th class="num">Tỷ lệ</th><th class="num">CT giám sát</th><th class="num">KQ giám sát</th><th class="num">Tỷ lệ</th>'+(isUbkt()?'<th></th>':'')+'</tr></thead><tbody>'+body+tot+'</tbody></table></div>';
+  const tot = '<tr style="background:var(--gray-soft)"><td></td><td><b>Tổng cộng</b></td><td class="num"><b>'+T.a+'</b></td><td class="num"><b>'+T.b+'</b></td><td class="num">'+ktPctHtml(ktPct(T.b,T.a))+'</td><td class="num"><b>'+T.c+'</b></td><td class="num"><b>'+T.d+'</b></td><td class="num">'+ktPctHtml(ktPct(T.d,T.c))+'</td>'+(isUbkt()?'<td></td>':'')+'</tr>';
+  $('ktList').innerHTML = '<div class="tbl cpt"><table><thead><tr><th class="num">#</th><th>Chi bộ</th><th class="num">Chỉ tiêu kiểm tra</th><th class="num">Kết quả</th><th class="num">Tỷ lệ</th><th class="num">Chỉ tiêu giám sát</th><th class="num">Kết quả</th><th class="num">Tỷ lệ</th>'+(isUbkt()?'<th></th>':'')+'</tr></thead><tbody>'+body+tot+'</tbody></table></div>';
   if ($('ktDel')) $('ktDel').onclick = async ev => { if (confirm('Xóa toàn bộ dữ liệu kiểm tra, giám sát năm '+nam+'?')) await act('xoaKiemTra', {nam}, 'Đã xóa dữ liệu năm '+nam, ev.target); };
 }
 function ktDoc(grid){
