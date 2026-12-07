@@ -21,6 +21,7 @@
 
 
 
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <style>
@@ -178,6 +179,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg label{border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;gap:6px;align-items:center;font-size:14px;cursor:pointer;color:var(--fg)}
 .seg label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.cpt table{width:100%;min-width:0}.cpt th,.cpt td{padding:8px 8px;font-size:13px}.cpt th:first-child,.cpt td:first-child{width:34px}.cpt select{width:100%;min-width:150px;font-size:13px;padding:6px 8px}
 .tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -526,8 +528,37 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
             <label class="f">Cột ghi chú (nếu có)<select id="ptC5"></select></label>
           </div>
           <div class="row" style="margin:8px 0"><b id="ptSum"></b></div>
-          <div class="tbl" style="max-height:420px;overflow:auto"><table><thead><tr><th class="num">#</th><th>Tên trong file</th><th class="num">CT tạo nguồn</th><th class="num">CT phát triển</th><th class="num">KQ tạo nguồn</th><th class="num">KQ phát triển</th><th>Khớp với chi bộ</th></tr></thead><tbody id="ptBody"></tbody></table></div>
+          <div class="tbl cpt" style="max-height:60vh;overflow:auto"><table><thead><tr><th class="num">#</th><th>Tên trong file</th><th class="num">CT tạo nguồn</th><th class="num">CT phát triển</th><th class="num">KQ tạo nguồn</th><th class="num">KQ phát triển</th><th>Khớp với chi bộ</th></tr></thead><tbody id="ptBody"></tbody></table></div>
           <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="ptGo">Lưu dữ liệu năm</button><button class="btn" type="button" id="ptCancel">Hủy</button></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 7c. KIỂM TRA, GIÁM SÁT -->
+  <section data-view="kiemtra" hidden>
+    <div class="toolbar"><h2>Kiểm tra, giám sát</h2><select id="ktNam" style="width:auto" aria-label="Năm"></select><select id="ktNhom" style="width:auto" aria-label="Nhóm chi bộ"></select><button class="btn" id="ktExport">⬇ Xuất Excel</button></div>
+    <div class="meta" id="ktInfo"></div>
+    <div id="ktList"></div>
+    <details class="admin" data-ubkt id="ktImp">
+      <summary>⇪ Nhập chỉ tiêu và kết quả từ file Excel</summary>
+      <div class="grid">
+        <div class="full meta">Tải file có các cột: tên chi bộ, chỉ tiêu kiểm tra, chỉ tiêu giám sát, kết quả kiểm tra, kết quả giám sát (.xlsx hoặc .csv). Hệ thống tự nhận cột và khớp tên chi bộ; có thể chọn lại cột nếu nhận sai. Nhập lại cùng năm sẽ thay thế dữ liệu cũ của năm đó. Chỉ nhập số liệu tổng hợp, không nhập họ tên người.</div>
+        <div class="full"><button class="btn" type="button" id="ktTpl">⬇ Tải file mẫu (có sẵn danh sách chi bộ)</button></div>
+        <label class="f">Năm của dữ liệu *<input type="number" id="ktImpNam" min="2020" max="2099" step="1"></label>
+        <div class="f"><span>File dữ liệu</span><div class="row"><label class="btn">📊 Chọn file<input type="file" id="ktFile" accept=".xlsx,.csv"></label><span class="meta" id="ktFileName">Chưa chọn file</span></div></div>
+        <div class="full" id="ktPrev" hidden>
+          <div class="grid">
+            <label class="f">Cột tên chi bộ<select id="ktC0"></select></label>
+            <label class="f">Chỉ tiêu kiểm tra<select id="ktC1"></select></label>
+            <label class="f">Chỉ tiêu giám sát<select id="ktC2"></select></label>
+            <label class="f">Kết quả kiểm tra<select id="ktC3"></select></label>
+            <label class="f">Kết quả giám sát<select id="ktC4"></select></label>
+            <label class="f">Cột ghi chú (nếu có)<select id="ktC5"></select></label>
+          </div>
+          <div class="row" style="margin:8px 0"><b id="ktSum"></b></div>
+          <div class="tbl cpt" style="max-height:60vh;overflow:auto"><table><thead><tr><th class="num">#</th><th>Tên trong file</th><th class="num">CT kiểm tra</th><th class="num">CT giám sát</th><th class="num">KQ kiểm tra</th><th class="num">KQ giám sát</th><th>Khớp với chi bộ</th></tr></thead><tbody id="ktBody"></tbody></table></div>
+          <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="ktGo">Lưu dữ liệu năm</button><button class="btn" type="button" id="ktCancel">Hủy</button></div>
         </div>
       </div>
     </details>
@@ -708,6 +739,18 @@ body.nav-open #side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
   <div class="dlg-actions"><button class="btn" value="cancel" formnovalidate>Đóng</button><button class="btn primary" value="save" id="ptEsave">Lưu</button></div>
 </form></dialog>
 
+<dialog id="dlgKt"><form id="fKt" method="dialog">
+  <h3>Sửa số liệu kiểm tra, giám sát</h3><div class="meta" id="ktWho"></div>
+  <div class="grid">
+    <label class="f">Chỉ tiêu kiểm tra<input id="ktE1" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label class="f">Chỉ tiêu giám sát<input id="ktE2" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label class="f">Kết quả kiểm tra<input id="ktE3" type="number" min="0" step="1" inputmode="numeric"></label>
+    <label class="f">Kết quả giám sát<input id="ktE4" type="number" min="0" step="1" inputmode="numeric"></label>
+  </div>
+  <label class="f">Ghi chú<input id="ktE5" maxlength="300"></label>
+  <div class="dlg-actions"><button class="btn" value="cancel" formnovalidate>Đóng</button><button class="btn primary" value="save" id="ktEsave">Lưu</button></div>
+</form></dialog>
+
 <dialog id="dlgPw"><form id="fPw" method="dialog">
   <h3>Đổi mật khẩu</h3>
   <div class="meta" id="pwHint">Mật khẩu tối thiểu 8 ký tự, có cả chữ và số.</div>
@@ -847,6 +890,9 @@ async function load(quiet, force){
 const isAdmin = () => D && D.me.vaiTro === 'admin';
 const isCq = () => D && D.me.vaiTro === 'coquan';
 const isBxd = () => { if (!isCq()) return false; const c = D.coquan.find(c=>c.id===D.me.coquan); return !!c && /Ban\s*XD[ĐD]|xây dựng Đảng/i.test(((c.tenNgan||'')+' '+(c.ten||'')).normalize('NFC')); };   // chỉ Ban Xây dựng Đảng nhập kết quả sinh hoạt và phát triển đảng viên
+const isUbkt = () => { if (!isCq()) return false; const c = D.coquan.find(c=>c.id===D.me.coquan); return !!c && /UBKT|Kiểm tra/i.test(((c.tenNgan||'')+' '+(c.ten||'')).normalize('NFC')); };   // chỉ Ủy ban Kiểm tra Đảng ủy nhập kết quả sinh hoạt và phát triển đảng viên
+const canPt = () => isBxd() || isAdmin(), canKt = () => isUbkt() || isAdmin();   // thẻ riêng chỉ có ở Ban Xây dựng Đảng / Ủy ban Kiểm tra và quản trị; chi bộ xem ở Tổng quan
+const canView = v => v === 'phattrien' ? canPt() : v === 'kiemtra' ? canKt() : true;
 const isOv = () => isCq() || isAdmin();   // xem nội dung toàn cục: cơ quan (của mình) hoặc quản trị (tất cả)
 const myCb = () => D && D.me.vaiTro === 'chibo' ? D.me.chibo : '';
 const byOrder = (a,b) => (a.thuTu-b.thuTu) || String(a.ten).localeCompare(String(b.ten),'vi');
@@ -961,13 +1007,13 @@ function syncNen(v){
 }
 
 /* ---------- điều hướng ---------- */
-const VIEWS = {vanban:'Văn bản mới', nhiemvu:'Nhiệm vụ cần thực hiện', tuyentruyen:'Nội dung tuyên truyền', tailieu:'Tài liệu sinh hoạt chi bộ', nghiepvu:'Tài liệu nghiệp vụ', sinhhoat:'Kết quả sinh hoạt chi bộ', phattrien:'Phát triển đảng viên', gopy:'Góp ý', tonghop:'Tổng hợp & chấm điểm', quantri:'Quản trị hệ thống'};
+const VIEWS = {vanban:'Văn bản mới', nhiemvu:'Nhiệm vụ cần thực hiện', tuyentruyen:'Nội dung tuyên truyền', tailieu:'Tài liệu sinh hoạt chi bộ', nghiepvu:'Tài liệu nghiệp vụ', sinhhoat:'Kết quả sinh hoạt chi bộ', phattrien:'Phát triển đảng viên', kiemtra:'Kiểm tra, giám sát', gopy:'Góp ý', tonghop:'Tổng hợp & chấm điểm', quantri:'Quản trị hệ thống'};
 function go(v, push){
   if (!D) return;
   if (v !== 'home' && !VIEWS[v]) v = 'home';
   view = v; document.body.classList.remove('nav-open'); $('sideBk').hidden = true;
   if (v !== 'home') NEWSET[v] = newItems(v);
-  if ((isOv() || v === 'sinhhoat' || v === 'phattrien') && v !== 'home') store.set('seen.'+D.me.tenDangNhap+'.'+v, D.now);
+  if ((isOv() || v === 'sinhhoat' || v === 'phattrien' || v === 'kiemtra') && v !== 'home') store.set('seen.'+D.me.tenDangNhap+'.'+v, D.now);
   if (myCb() && v === 'gopy'){ const refs = NEWSET.gopy || []; if (refs.length) markSeen('gopy', refs); }
   if (push !== false) try{ history.pushState({v}, '', ''); }catch(e){}
   render(); window.scrollTo(0,0);
@@ -976,7 +1022,7 @@ window.addEventListener('popstate', e => { if (D) { view = (e.state && e.state.v
 
 /* Danh sách mục "mới" của từng thẻ */
 function newItems(v){
-  if (!D) return [];
+  if (!D || !canView(v)) return [];
   const cb = myCb();
   if (cb){
     if (v === 'vanban') return D.vanban.filter(x=>!received(x.id,cb)).map(x=>x.id);
@@ -986,6 +1032,7 @@ function newItems(v){
     if (v === 'nghiepvu') return D.nghiepvu.filter(x=>!seen('nghiepvu',x.id)).map(x=>x.id);
     if (v === 'sinhhoat'){ const last = store.get('seen.'+D.me.tenDangNhap+'.sinhhoat') || ''; return shMonths().filter(m=>m.nhapLuc > last).map(m=>m.thang); }
     if (v === 'phattrien'){ const last = store.get('seen.'+D.me.tenDangNhap+'.phattrien') || ''; return ptNams().filter(m=>m.nhapLuc > last).map(m=>m.nam); }
+    if (v === 'kiemtra'){ const last = store.get('seen.'+D.me.tenDangNhap+'.kiemtra') || ''; return ktNams().filter(m=>m.nhapLuc > last).map(m=>m.nam); }
     if (v === 'gopy') return D.gopy.filter(x=>x.phanHoi && !seen('gopy',x.id)).map(x=>x.id);
     return [];
   }
@@ -998,7 +1045,7 @@ function newItems(v){
   return [];
 }
 
-const totalNew = () => ['vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','phattrien','gopy'].reduce((n, v) => n + newItems(v).length, 0);
+const totalNew = () => ['vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','phattrien','kiemtra','gopy'].filter(canView).reduce((n, v) => n + newItems(v).length, 0);
 
 /* ---------- vẽ giao diện ---------- */
 function render(){
@@ -1015,10 +1062,11 @@ function render(){
   if (admin && view !== 'home' && view !== 'quantri'){ const p = document.querySelector('[data-view="'+view+'"]'), bar = document.createElement('div'); bar.className = 'robar'; bar.textContent = '👁 Chế độ quản trị: xem toàn bộ nội dung của các cơ quan tham mưu (chỉ xem; gửi, giao, xóa, phản hồi do tài khoản cơ quan thực hiện).'; p.insertBefore(bar, p.children[1] || null); }
   $$('[data-cq]').forEach(el => el.hidden = !cq);
   $$('[data-bxd]').forEach(el => el.hidden = !isBxd());
+  $$('[data-ubkt]').forEach(el => el.hidden = !isUbkt());
   $$('[data-cbonly]').forEach(el => el.hidden = !cb);
   $$('[data-view]').forEach(p => p.hidden = p.dataset.view !== view);
   renderNav(); renderInputs();
-  ({home:renderHome, vanban:renderVb, nhiemvu:renderNv, tuyentruyen:renderTt, tailieu:renderTl, nghiepvu:renderNq, sinhhoat:renderSh, phattrien:renderPt, gopy:renderGy, tonghop:renderTh, quantri:renderQt})[view]();
+  ({home:renderHome, vanban:renderVb, nhiemvu:renderNv, tuyentruyen:renderTt, tailieu:renderTl, nghiepvu:renderNq, sinhhoat:renderSh, phattrien:renderPt, kiemtra:renderKt, gopy:renderGy, tonghop:renderTh, quantri:renderQt})[view]();
 }
 
 const ICONS = {
@@ -1027,6 +1075,7 @@ const ICONS = {
   nhiemvu:'<path d="M9 11l2 2 4-4 M4 5h16v15H4z M8 2v4 M16 2v4"/>',
   tuyentruyen:'<path d="M3 11v3l11 5V6L3 11z M14 8a4 4 0 010 8 M6 15v4h3"/>',
   tailieu:'<path d="M4 5a2 2 0 012-2h5v18H6a2 2 0 01-2-2z M11 3h7a2 2 0 012 2v14a2 2 0 01-2 2h-7"/>',
+  kiemtra:'<path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6l8-3z M9 12l2 2 4-4"/>',
   phattrien:'<path d="M9 11a4 4 0 100-8 4 4 0 000 8z M2 21v-1a6 6 0 0112 0v1 M19 8v6 M16 11h6"/>',
   sinhhoat:'<path d="M9 11l3 3 8-8 M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>',
   nghiepvu:'<path d="M12 3v18 M5 7h14 M7 7l-3 7a3 3 0 006 0z M17 7l-3 7a3 3 0 006 0z M8 21h8"/>',
@@ -1043,7 +1092,7 @@ function tickClock(){
 setInterval(tickClock, 20000);
 function renderNav(){
   const ov = isOv(), cb = myCb();
-  const items = ['home','vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','phattrien','gopy'].concat(ov ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
+  const items = ['home','vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','phattrien','kiemtra','gopy'].filter(canView).concat(ov ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
   $('side').innerHTML = '<div class="side-h">Chức năng</div>' + items.map(v => {
     let bd = '';
     const nn = v === 'home' ? 0 : newItems(v).length;
@@ -1056,6 +1105,16 @@ function renderNav(){
 $('menuBtn').addEventListener('click', () => { const o = !document.body.classList.contains('nav-open'); document.body.classList.toggle('nav-open', o); $('sideBk').hidden = !o; });
 $('sideBk').addEventListener('click', () => { document.body.classList.remove('nav-open'); $('sideBk').hidden = true; });
 const prevMonth = () => { const d = new Date(TODAY.slice(0,7)+'-01T00:00:00'); d.setMonth(d.getMonth()-1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); };
+function ptHomeCard(mod, cb){
+  // Chi bộ theo dõi chỉ tiêu và kết quả ngay ở Tổng quan (không có thẻ riêng)
+  const K = mod === 'kt', nams = K ? ktNams() : ptNams(); if (!nams.length) return '';
+  const y = nams[0].nam, r = (K ? ktRow : ptRow)(y, cb), pct = K ? ptPct : ptPct;
+  const T = K ? ['Kiểm tra','Giám sát','Kiểm tra, giám sát'] : ['Tạo nguồn','Phát triển đảng','Phát triển đảng viên'];
+  const f = K ? ['ctKiemTra','kqKiemTra','ctGiamSat','kqGiamSat'] : ['ctTaoNguon','kqTaoNguon','ctPhatTrien','kqPhatTrien'];
+  if (!r) return '<div class="dcard"><h3>'+T[2]+' · năm '+esc(y)+'</h3><div class="meta">Chưa có chỉ tiêu của chi bộ.</div></div>';
+  const row = (ten, ct, kq) => { const p = ptPct(kq, ct); return '<tr><td><b>'+ten+'</b></td><td class="num">'+ptTxt(ct)+'</td><td class="num">'+ptTxt(kq)+'</td><td style="min-width:110px">'+ptPctHtml(p)+ptBar(p)+'</td></tr>'; };
+  return '<div class="dcard"><h3>'+T[2]+' · năm '+esc(y)+'</h3><table class="dtbl"><thead><tr><th>Nội dung</th><th class="num">Chỉ tiêu</th><th class="num">Kết quả</th><th>Hoàn thành</th></tr></thead><tbody>'+row(T[0], r[f[0]], r[f[1]])+row(T[1], r[f[2]], r[f[3]])+'</tbody></table>'+(r.ghiChu?'<div class="meta">Ghi chú: '+esc(r.ghiChu)+'</div>':'')+'<div class="meta">Số liệu do '+(K?'Ủy ban Kiểm tra Đảng ủy':'Ban Xây dựng Đảng')+' cập nhật.</div></div>';
+}
 function dashHtml(){
   const ov = isOv(), cb = myCb(), tk = [], cards = [];
   const sug = []; // [text, btnHtml]
@@ -1066,6 +1125,7 @@ function dashHtml(){
     tk.push(['Nhiệm vụ chưa hoàn thành', open.length, open.length?'':'ok'], ['Quá hạn', late.length, late.length?'hot':'ok'], ['Văn bản chưa xác nhận', vbn, vbn?'hot':'ok']);
     tk.push(['Điểm tháng này (tạm tính)', dg.diem === null ? '—' : dg.diem, '']);
     let xl = mSH ? shXL(mSH.thang, cb) : ''; if (mSH) tk.push(['Xếp loại sinh hoạt T'+thangVN(mSH.thang), '<span style="font-size:15px">'+shPill(xl)+'</span>', '']);
+    cards.push(ptHomeCard('pt', cb), ptHomeCard('kt', cb));
     cards.push('<div class="dcard"><h3>Nhiệm vụ cần thực hiện</h3>'+(open.length ? '<table class="dtbl"><tbody>'+open.slice(0,8).map(t=>'<tr><td>'+esc(t.tieuDe)+'</td><td style="white-space:nowrap">'+dueTag(t.han,false)+'</td><td><button class="btn" data-open-nv="'+esc(t.id)+'">Thực hiện</button></td></tr>').join('')+'</tbody></table>' : '<div class="meta">Đã hoàn thành tất cả nhiệm vụ được giao.</div>')+'</div>');
     late.forEach(t => sug.push(['Ưu tiên hoàn thành nhiệm vụ quá hạn “'+t.tieuDe+'” (hạn '+fmt(t.han)+').', '<button class="btn" data-open-nv="'+esc(t.id)+'">Mở</button>']));
     if (vbn) sug.push(['Xác nhận đã nhận '+vbn+' văn bản mới.', '<button class="btn" data-go="vanban">Xem</button>']);
@@ -1121,7 +1181,7 @@ function renderHome(){
   $('dash').innerHTML = dashHtml(); if (cq) rem = [];
   $('remind').innerHTML = rem.length ? '<div class="remind"><h3>🔔 Nhắc việc ('+rem.length+')</h3>'+rem.slice(0,8).join('')+'</div>' : '';
   // thẻ
-  const tiles = ['vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','phattrien','gopy'].concat(cq ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
+  const tiles = ['vanban','nhiemvu','tuyentruyen','tailieu','nghiepvu','sinhhoat','phattrien','kiemtra','gopy'].filter(canView).concat(cq ? ['tonghop'] : []).concat(isAdmin() ? ['quantri'] : []);
   $('tiles').innerHTML = tiles.map(v => {
     const nNew = newItems(v).length;
     let sub = '', hot = false;
@@ -1143,10 +1203,11 @@ function renderHome(){
       if (v==='nghiepvu') sub = D.nghiepvu.length+' quy trình, quy định, hướng dẫn';
       if (v==='sinhhoat'){ const m = shMonths()[0]; sub = m ? 'Đã có dữ liệu đến tháng '+thangVN(m.thang) : 'Chưa nhập dữ liệu'; }
       if (v==='phattrien'){ const y = ptNams()[0]; sub = y ? 'Đã có dữ liệu năm '+y.nam : 'Chưa nhập dữ liệu'; }
+      if (v==='kiemtra'){ const y = ktNams()[0]; sub = y ? 'Đã có dữ liệu năm '+y.nam : 'Chưa nhập dữ liệu'; }
       if (v==='gopy'){ const n = D.gopy.filter(g=>!g.phanHoi).length; sub = n ? n+' chưa phản hồi' : D.gopy.length+' góp ý'; }
       if (v==='tonghop'){ const s = chibos().map(c=>tinhDiem(thisMonth(),c.id,D.me.coquan).diem).filter(x=>x!==null); sub = s.length ? 'Điểm TB tháng: '+(Math.round(s.reduce((a,b)=>a+b,0)/s.length*10)/10) : 'Chấm điểm hằng tháng'; }
     }
-    return '<button class="tile'+(v==='tuyentruyen'||v==='tonghop'||v==='nghiepvu'||v==='sinhhoat'||v==='phattrien'?' blue':v==='quantri'?' gray':'')+'" data-go="'+v+'">'+(nNew?'<span class="new">NEW</span>':'')+
+    return '<button class="tile'+(v==='tuyentruyen'||v==='tonghop'||v==='nghiepvu'||v==='sinhhoat'||v==='phattrien'||v==='kiemtra'?' blue':v==='quantri'?' gray':'')+'" data-go="'+v+'">'+(nNew?'<span class="new">NEW</span>':'')+
       '<span class="ic"><svg viewBox="0 0 24 24">'+ICONS[v]+'</svg></span><b>'+esc(VIEWS[v])+'</b><small'+(hot?' class="hot"':'')+'>'+esc(sub)+'</small></button>';
   }).join('');
 }
@@ -1783,6 +1844,138 @@ $('fPt').addEventListener('submit', async e => {
   const v = i => $('ptE'+i).value.trim();
   const ok = await act('suaPhatTrien', {nam: PTE.nam, chibo: PTE.chibo, ctTaoNguon: v(1), ctPhatTrien: v(2), kqTaoNguon: v(3), kqPhatTrien: v(4), ghiChu: v(5)}, 'Đã lưu số liệu', null);
   if (ok) renderPt();
+});
+
+/* 7c. Kiểm tra, giám sát (Ủy ban Kiểm tra) */
+let KTI = null;
+const ktAll = () => D.kiemtra || [];
+function ktNams(){ return ktAll().filter(r=>r.chibo==='*').sort((a,b)=>String(b.nam).localeCompare(String(a.nam))); }
+function ktRow(nam, cb){ return ktAll().find(r=>String(r.nam)===String(nam) && r.chibo===cb); }
+const ktTxt = v => v === '' || v == null ? '—' : String(v);
+const ktNum = v => v === '' || v == null ? null : +v;
+function ktPct(kq, ct){ kq = ktNum(kq); ct = ktNum(ct); return ct && ct > 0 && kq !== null ? Math.round(kq / ct * 1000) / 10 : null; }
+const ktPctHtml = p => p === null ? '<span class="meta">—</span>' : '<b'+(p >= 100 ? ' style="color:var(--green)"' : '')+'>'+p+'%</b>';
+const ktBar = p => '<div class="bar" style="max-width:none"><i style="width:'+Math.min(100, p || 0)+'%"></i></div>';
+function renderKt(){
+  const cb = myCb(), ov = isOv(), nams = ktNams(), sel = $('ktNam');
+  $('ktNhom').hidden = $('ktExport').hidden = !ov;
+  sel.hidden = !nams.length;
+  const cur = sel.value; sel.innerHTML = nams.map(m=>'<option value="'+m.nam+'">Năm '+m.nam+'</option>').join('');
+  if (cur && nams.some(m=>String(m.nam)===cur)) sel.value = cur;
+  if (ov){
+    if (!$('ktNhom').options.length) $('ktNhom').innerHTML = '<option value="">Tất cả nhóm</option>' + NHOM.map(n=>'<option value="'+n[0]+'">'+n[1]+'</option>').join('');
+    if (!$('ktImpNam').value) $('ktImpNam').value = TODAY.slice(0,4);
+  }
+  if (!nams.length){ $('ktInfo').textContent = ''; $('ktList').innerHTML = '<div class="list"><div class="empty"><b>Chưa có dữ liệu kiểm tra, giám sát</b>'+(isUbkt()?'Nhập file chỉ tiêu và kết quả bằng mục bên dưới.':'Dữ liệu sẽ hiện khi Ủy ban Kiểm tra Đảng ủy cập nhật.')+'</div></div>'; return; }
+  const nam = sel.value || nams[0].nam, m = nams.find(x=>String(x.nam)===String(nam));
+  if (cb){
+    const r = ktRow(nam, cb);
+    $('ktInfo').textContent = 'Chỉ tiêu và kết quả kiểm tra, giám sát của chi bộ năm '+nam+', do Ủy ban Kiểm tra Đảng ủy cập nhật (cập nhật '+fmtTime(m.nhapLuc)+').';
+    if (!r){ $('ktList').innerHTML = '<div class="list"><div class="empty"><b>Chưa có chỉ tiêu của chi bộ trong năm '+esc(nam)+'</b>Liên hệ Ủy ban Kiểm tra Đảng ủy nếu cần bổ sung.</div></div>'; return; }
+    const rowH = (ten, ct, kq) => { const p = ktPct(kq, ct); return '<tr><td><b>'+ten+'</b></td><td class="num">'+ktTxt(ct)+'</td><td class="num">'+ktTxt(kq)+'</td><td style="min-width:140px">'+ktPctHtml(p)+ktBar(p)+'</td></tr>'; };
+    $('ktList').innerHTML = '<div class="tbl"><table><thead><tr><th>Nội dung</th><th class="num">Chỉ tiêu</th><th class="num">Kết quả</th><th>Tỷ lệ hoàn thành</th></tr></thead><tbody>'+rowH('Kiểm tra', r.ctKiemTra, r.kqKiemTra)+rowH('Giám sát', r.ctGiamSat, r.kqGiamSat)+'</tbody></table></div>'+(r.ghiChu?'<div class="meta" style="margin-top:8px">Ghi chú: '+esc(r.ghiChu)+'</div>':'');
+    return;
+  }
+  const nh = $('ktNhom').value, cbs = chibos().filter(c=>!nh || c.nhom===nh), T = {a:0,b:0,c:0,d:0,ka:0,kb:0};
+  $('ktInfo').innerHTML = 'Năm <b>'+esc(nam)+'</b> · nguồn: '+esc(m.nguon||'file Excel')+' · cập nhật '+esc(fmtTime(m.nhapLuc)) + (isUbkt() ? ' · <button class="btn ghost danger" type="button" id="ktDel">Xóa dữ liệu năm này</button>' : '');
+  const body = cbs.map((c,i)=>{
+    const r = ktRow(nam, c.id) || {}; 
+    [['ctKiemTra','a'],['kqKiemTra','b'],['ctGiamSat','c'],['kqGiamSat','d']].forEach(([k,t])=>{ if (ktNum(r[k]) !== null) T[t] += ktNum(r[k]); });
+    return '<tr><td class="num">'+(i+1)+'</td><td>'+esc(c.ten)+'</td><td>'+esc(NHOM_TEN[c.nhom]||'')+'</td><td class="num">'+ktTxt(r.ctKiemTra)+'</td><td class="num">'+ktTxt(r.kqKiemTra)+'</td><td class="num">'+ktPctHtml(ktPct(r.kqKiemTra,r.ctKiemTra))+'</td><td class="num">'+ktTxt(r.ctGiamSat)+'</td><td class="num">'+ktTxt(r.kqGiamSat)+'</td><td class="num">'+ktPctHtml(ktPct(r.kqGiamSat,r.ctGiamSat))+'</td>'+(isUbkt()?'<td><button class="btn" data-ktedit="'+esc(c.id)+'">Sửa</button></td>':'')+'</tr>';
+  }).join('');
+  const tot = '<tr style="background:var(--gray-soft)"><td></td><td colspan="2"><b>Tổng cộng</b></td><td class="num"><b>'+T.a+'</b></td><td class="num"><b>'+T.b+'</b></td><td class="num">'+ktPctHtml(ktPct(T.b,T.a))+'</td><td class="num"><b>'+T.c+'</b></td><td class="num"><b>'+T.d+'</b></td><td class="num">'+ktPctHtml(ktPct(T.d,T.c))+'</td>'+(isUbkt()?'<td></td>':'')+'</tr>';
+  $('ktList').innerHTML = '<div class="tbl"><table><thead><tr><th class="num">#</th><th>Chi bộ</th><th>Nhóm</th><th class="num">CT kiểm tra</th><th class="num">KQ kiểm tra</th><th class="num">Tỷ lệ</th><th class="num">CT giám sát</th><th class="num">KQ giám sát</th><th class="num">Tỷ lệ</th>'+(isUbkt()?'<th></th>':'')+'</tr></thead><tbody>'+body+tot+'</tbody></table></div>';
+  if ($('ktDel')) $('ktDel').onclick = async ev => { if (confirm('Xóa toàn bộ dữ liệu kiểm tra, giám sát năm '+nam+'?')) await act('xoaKiemTra', {nam}, 'Đã xóa dữ liệu năm '+nam, ev.target); };
+}
+function ktDoc(grid){
+  grid = Array.from(grid, r => Array.from(r||[], c => { const t = nfc(c==null?'':c); return t === '〃' ? '' : t; }));   // ô gộp được đọc thành 〃
+  const reTen = /chi bộ|tổ chức (cơ sở )?đảng|đơn vị|tên/i, reSo = /chỉ tiêu|kết quả|kiểm tra|giám sát/i;
+  let hi = grid.slice(0,20).findIndex(r=>r.some(c=>reTen.test(c)&&c.length<60) && r.filter(c=>reSo.test(c)).length >= 1);
+  if (hi < 0) hi = 0;
+  // Tiêu đề có thể gồm 2 dòng (dòng trên gộp ô: Kiểm tra / Giám sát; dòng dưới: Chỉ tiêu / Kết quả)
+  const subRow = grid[hi+1] || [], isSub = subRow.filter(c=>/chỉ tiêu|kết quả|thực hiện|đạt/i.test(c)).length >= 2 && !/^\d+$/.test(subRow[0]||'x');
+  const w = Math.max(1, ...grid.map(r=>r.length)), top = grid[hi] || [], low = isSub ? subRow : [];
+  let carry = ''; const topF = Array.from({length:w}, (_,i)=>{ if (top[i]) carry = top[i]; return carry; });
+  const cols = Array.from({length:w}, (_,i)=> top[i] || low[i] || ('Cột '+(i+1)));
+  const lab = Array.from({length:w}, (_,i)=> isSub && low[i] ? ((top[i]||'') && top[i]!==low[i] ? top[i]+' '+low[i] : (topF[i]+' '+low[i]).trim()) : (top[i] || ('Cột '+(i+1))));
+  if (isSub) hi = hi + 1;
+  const pick = (re, used) => lab.findIndex((c,i)=>re.test(c) && !used.includes(i));
+  const used = []; const f = re => { const i = pick(re, used); if (i >= 0) used.push(i); return i; };
+  let cTen = lab.findIndex(c=>/tên chi bộ|chi bộ|tổ chức (cơ sở )?đảng|đơn vị/i.test(c) && !/chỉ tiêu|kết quả/i.test(c)); if (cTen < 0) cTen = lab.findIndex(c=>/tên/i.test(c)); if (cTen >= 0) used.push(cTen);
+  const ctTN = f(/chỉ tiêu.*kiểm tra|kiểm tra.*chỉ tiêu/i), ctPT = f(/chỉ tiêu.*(giám sát)|(giám sát).*chỉ tiêu/i);
+  const kqTN = f(/(kết quả|thực hiện|đạt).*kiểm tra|kiểm tra.*(kết quả|thực hiện|đạt)/i), kqPT = f(/(kết quả|thực hiện|đạt).*(giám sát)|(giám sát).*(kết quả|thực hiện|đạt)/i);
+  const gc = lab.findIndex(c=>/ghi chú|nhận xét/i.test(c));
+  let nam = ''; const mm = grid.slice(0,hi+1).map(r=>r.join(' ')).join(' ').match(/năm\s*(20\d{2})/i); if (mm) nam = mm[1];
+  return {grid, hi, cols: lab, idx:[Math.max(0,cTen), ctTN, ctPT, kqTN, kqPT, gc], nam};
+}
+function ktBuild(){
+  const f = KTI, c = [0,1,2,3,4,5].map(i=>+$('ktC'+i).value);
+  const rows = f.grid.slice(f.hi+1).filter(r=>{ const t = r[c[0]]||''; return t.length > 2 && isNaN(t) && !/^(tổng|cộng)/i.test(t); });
+  const prev = KTI.rows || [], v = (r,i) => i >= 0 ? (r[i]||'') : '';
+  KTI.rows = rows.map((r,i)=>({ tenGoc: r[c[0]]||'', ctKiemTra: v(r,c[1]), ctGiamSat: v(r,c[2]), kqKiemTra: v(r,c[3]), kqGiamSat: v(r,c[4]), ghiChu: v(r,c[5]),
+    chibo: (prev[i] && prev[i].tenGoc===(r[c[0]]||'') && prev[i].tay) ? prev[i].chibo : khopCb(r[c[0]]||''), tay: prev[i] && prev[i].tenGoc===(r[c[0]]||'') ? prev[i].tay : false }));
+  drawKt();
+}
+function drawKt(){
+  const rows = KTI.rows, used = {}; rows.forEach(r=>{ if (r.chibo) used[r.chibo] = (used[r.chibo]||0)+1; });
+  const khop = rows.filter(r=>r.chibo).length, all = chibos(), thieu = all.filter(c=>!used[c.id]).length, trung = Object.values(used).filter(n=>n>1).length;
+  $('ktSum').innerHTML = rows.length+' dòng trong file · <span style="color:var(--green)">khớp '+khop+'</span> · '+(rows.length-khop ? '<span style="color:var(--accent)">chưa khớp '+(rows.length-khop)+' (chọn chi bộ ở cột cuối hoặc để bỏ qua)</span> · ' : '')+(trung ? '<span style="color:var(--accent)">'+trung+' chi bộ bị khớp trùng</span> · ' : '')+thieu+' chi bộ không có trong file (hiện “—”)';
+  const opts = '<option value="">— Bỏ qua dòng này —</option>' + all.map(c=>'<option value="'+c.id+'">'+esc(c.ten)+'</option>').join('');
+  $('ktBody').innerHTML = rows.map((r,i)=>'<tr'+(r.chibo?'':' style="background:var(--amber-soft)"')+'><td class="num">'+(i+1)+'</td><td>'+esc(r.tenGoc)+'</td><td class="num">'+esc(r.ctKiemTra)+'</td><td class="num">'+esc(r.ctGiamSat)+'</td><td class="num">'+esc(r.kqKiemTra)+'</td><td class="num">'+esc(r.kqGiamSat)+'</td><td><select data-kti="'+i+'">'+opts.replace('value="'+r.chibo+'"','value="'+r.chibo+'" selected')+'</select>'+(r.chibo&&used[r.chibo]>1?' <b style="color:var(--accent)">trùng</b>':'')+'</td></tr>').join('');
+}
+const KT_RESET = () => { KTI = null; $('ktPrev').hidden = true; $('ktFileName').textContent = 'Chưa chọn file'; };
+$('ktNam').addEventListener('change', () => D && renderKt());
+$('ktNhom').addEventListener('change', () => D && renderKt());
+$('ktFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try{
+    const grid = /\.csv$/i.test(f.name) ? parseCsv((await f.text()).replace(/^﻿/, '')) : await readXlsx(f);
+    const d = ktDoc(grid); if (!d.cols.length || d.grid.length <= d.hi + 1) throw new Error('File không có dữ liệu.');
+    KTI = Object.assign(d, {tenTep: f.name, rows: []});
+    const o = '<option value="-1">(không có)</option>' + d.cols.map((c,i)=>'<option value="'+i+'">'+esc(c)+'</option>').join('');
+    for (let i = 0; i < 6; i++){ $('ktC'+i).innerHTML = o; $('ktC'+i).value = d.idx[i]; }
+    if (d.nam) $('ktImpNam').value = d.nam;
+    $('ktFileName').textContent = f.name; $('ktPrev').hidden = false; ktBuild();
+    const thieu = [1,2,3,4].filter(i=>d.idx[i] < 0).length; if (thieu) toast('Chưa nhận ra '+thieu+' cột số liệu – chọn lại ở các ô phía trên.');
+  }catch(err){ toast(err.message || 'Không đọc được file.'); }
+});
+[0,1,2,3,4,5].forEach(i => $('ktC'+i).addEventListener('change', () => KTI && ktBuild()));
+$('ktBody').addEventListener('change', e => { const s = e.target.closest('[data-kti]'); if (!s) return; const r = KTI.rows[+s.dataset.kti]; r.chibo = s.value; r.tay = true; drawKt(); });
+$('ktCancel').addEventListener('click', KT_RESET);
+$('ktGo').addEventListener('click', async e => {
+  const nam = String($('ktImpNam').value||'').trim(); if (!/^20\d{2}$/.test(nam)) return toast('Nhập năm của dữ liệu (ví dụ 2026).');
+  const used = {}; for (const r of KTI.rows) if (r.chibo){ if (used[r.chibo]) return toast('Chi bộ bị khớp trùng: '+cbName(r.chibo)+'. Sửa ở cột “Khớp với chi bộ”.'); used[r.chibo] = 1; }
+  const ds = KTI.rows.filter(r=>r.chibo).map(r=>({chibo:r.chibo, ctKiemTra:r.ctKiemTra, ctGiamSat:r.ctGiamSat, kqKiemTra:r.kqKiemTra, kqGiamSat:r.kqGiamSat, ghiChu:r.ghiChu, tenGoc:r.tenGoc}));
+  if (!ds.length) return toast('Chưa có dòng nào khớp với chi bộ.');
+  if (ktNams().some(m=>String(m.nam)===nam) && !confirm('Năm '+nam+' đã có dữ liệu. Thay thế bằng file này?')) return;
+  const r = await act('nhapKiemTra', {nam, ds, tenTep: KTI.tenTep}, null, e.target);
+  if (r){ toast('Đã cập nhật kiểm tra, giám sát năm '+nam+' cho '+r.soChiBo+' chi bộ'); KT_RESET(); renderKt(); $('ktNam').value = nam; renderKt(); }
+});
+$('ktTpl').addEventListener('click', () => {
+  const rows = [['DỮ LIỆU KIỂM TRA, GIÁM SÁT NĂM '+($('ktImpNam').value||TODAY.slice(0,4))], [], ['STT','Tên chi bộ','Chỉ tiêu kiểm tra','Chỉ tiêu giám sát','Kết quả kiểm tra','Kết quả giám sát','Ghi chú']];
+  chibos().forEach((c,i)=>rows.push([i+1, c.ten, '', '', '', '', '']));
+  downloadBlob(xlsxBlob(rows, 'Kiem tra giam sat'), 'mau-kiem-tra-giam-sat.xlsx');
+});
+$('ktExport').addEventListener('click', () => {
+  const nam = $('ktNam').value; if (!nam) return;
+  const nh = $('ktNhom').value, rows = [['KIỂM TRA, GIÁM SÁT NĂM '+nam+(nh?' – '+NHOM_TEN[nh]:'')], [], ['STT','Chi bộ','Nhóm','Chỉ tiêu kiểm tra','Kết quả kiểm tra','Tỷ lệ kiểm tra (%)','Chỉ tiêu giám sát','Kết quả giám sát','Tỷ lệ giám sát (%)','Ghi chú']];
+  chibos().filter(c=>!nh||c.nhom===nh).forEach((c,i)=>{ const r = ktRow(nam, c.id) || {}; const a = ktPct(r.kqKiemTra, r.ctKiemTra), b = ktPct(r.kqGiamSat, r.ctGiamSat);
+    rows.push([i+1, c.ten, NHOM_TEN[c.nhom]||'', ktTxt(r.ctKiemTra).replace('—',''), ktTxt(r.kqKiemTra).replace('—',''), a===null?'':a, ktTxt(r.ctGiamSat).replace('—',''), ktTxt(r.kqGiamSat).replace('—',''), b===null?'':b, r.ghiChu||'']); });
+  downloadBlob(xlsxBlob(rows, 'Kiem tra '+nam), 'kiem-tra-giam-sat-'+nam+'.xlsx');
+});
+let KTE = null;
+$('ktList').addEventListener('click', e => {
+  const b = e.target.closest('[data-ktedit]'); if (!b) return;
+  const nam = $('ktNam').value, r = ktRow(nam, b.dataset.ktedit) || {}; KTE = {nam, chibo: b.dataset.ktedit};
+  $('ktWho').textContent = cbName(KTE.chibo)+' · năm '+nam;
+  ['ctKiemTra','ctGiamSat','kqKiemTra','kqGiamSat'].forEach((k,i)=>$('ktE'+(i+1)).value = r[k] ?? ''); $('ktE5').value = r.ghiChu || '';
+  $('dlgKt').showModal();
+});
+$('fKt').addEventListener('submit', async e => {
+  if (!e.submitter || e.submitter.value !== 'save' || !KTE) return;
+  const v = i => $('ktE'+i).value.trim();
+  const ok = await act('suaKiemTra', {nam: KTE.nam, chibo: KTE.chibo, ctKiemTra: v(1), ctGiamSat: v(2), kqKiemTra: v(3), kqGiamSat: v(4), ghiChu: v(5)}, 'Đã lưu số liệu', null);
+  if (ok) renderKt();
 });
 
 /* 5. Góp ý */
